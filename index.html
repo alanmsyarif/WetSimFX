@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WetSimFX Manual</title>
-<meta name="description" content="User manual for WetSimFX, a real-time blood, mud and water simulation add-on for Blender.">
+<meta name="description" content="User manual for WetSimFX, a real-time blood, mud, water, paint and ink simulation add-on for Blender.">
 <style>
 :root {
   --bg: #f6f4f1; --surface: #ffffff; --ink: #1d1b19; --muted: #5f5a54; --line: #e2ddd6;
@@ -78,13 +78,14 @@ th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color
 td:first-child { font-weight: 600; white-space: nowrap; }
 .table-wrap { overflow-x: auto; }
 
-.note { background: var(--note); border-left: 3px solid var(--accent); padding: 0.8rem 1rem; border-radius: 0 var(--radius) var(--radius) 0;
+.note { background: var(--note); padding: 0.8rem 1rem; border-radius: var(--radius);
   margin: 1rem 0; }
 .note p { margin: 0; }
 details { border-bottom: 1px solid var(--line); padding: 0.7rem 0; }
 details summary { cursor: pointer; font-weight: 600; }
 details p { margin: 0.5rem 0 0; color: var(--muted); }
 .figs { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.figs.three { grid-template-columns: repeat(3, 1fr); }
 footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 1rem; max-width: var(--measure); }
 
 @media (max-width: 860px) {
@@ -93,6 +94,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   nav.toc ol { columns: 2; }
   h1 { font-size: 2rem; }
   .figs { grid-template-columns: 1fr; }
+  .figs.three { grid-template-columns: 1fr 1fr; }
 }
 </style>
 </head>
@@ -118,14 +120,14 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
 <main>
 <section class="hero" id="overview">
   <h1>WetSimFX</h1>
-  <p class="lede">Blood, mud and water that behave like the real thing, simulated on your GPU in real time inside Blender.
-    Objects push, smear and splash the fluid, carry it away on their surfaces, and leave tracks that dry.</p>
+  <p class="lede">Blood, mud, water, paint and ink that behave like the real thing, simulated on your GPU in real time
+    inside Blender. Objects push, smear and splash the fluid, carry it away on their surfaces, and leave tracks that dry.</p>
   <img src="img/fresh.jpg" alt="A wooden plank dragged through a pool of fresh blood on concrete, leaving a smear and droplets" width="1600" height="900">
   <p class="caption">Fresh Blood preset: a plank dragged through a pool. Rendered in EEVEE from a baked simulation.</p>
   <ul class="facts">
     <li><b>Blender</b> 5.3 or newer</li>
     <li><b>Renderers</b> EEVEE and Cycles</li>
-    <li><b>Presets</b> Fresh Blood, Old Blood, Mud, Water</li>
+    <li><b>Presets</b> Fresh Blood, Old Blood, Mud, Deep Mud, Water, Paint, Ink</li>
     <li><b>Output</b> EXR sequence, no add-on needed at render time</li>
     <li><b>Solver</b> 2D height field (not a 3D fluid sim)</li>
   </ul>
@@ -143,6 +145,10 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     settings: WetSimFX reads them.</p></div>
   <p>A graphics card with current drivers is needed: the simulation runs on the GPU. Any card that runs Blender 5.3's
     EEVEE well is enough; more video memory allows the 2048 resolution.</p>
+  <p>Optional: <code>wetsimfx-&lt;version&gt;-demo-mud.blend</code> and <code>wetsimfx-&lt;version&gt;-demo-deepmud.blend</code>
+    are ready Mud and Deep Mud scenes with scanned ground, wood and sky packed inside (CC0, Poly Haven). Open one with the
+    add-on installed and press Live or Bake. The add-on itself carries five CC0 scans from Poly Haven, Deep Mud's
+    <a href="#mud-texture">Mud Textures</a>; their credits are in <code>CREDITS.txt</code> inside the add-on.</p>
 </section>
 
 <section id="quick-start">
@@ -192,15 +198,33 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
       </div>
     </article>
     <article class="card">
-      <img src="img/mud.jpg" alt="A ball rolled through deep mud, leaving a rut with berms" loading="lazy">
+      <img src="img/mud.jpg" alt="Muddy ball tracks printed out of a mud puddle on concrete" loading="lazy">
       <div class="body">
         <h3>Mud</h3>
-        <p>A thick layer that objects carve: ruts, berms, prints and torn edges. Churned mud turns wet and smeared,
-          moving objects throw clods, and objects come out coated.</p>
-        <dl><dt>Mud Depth</dt><dd>thickness of the mud layer</dd>
-          <dt>Stiffness</dt><dd>how well it holds a shape (higher keeps prints)</dd>
-          <dt>Lumpiness</dt><dd>uneven material: berms tear in places</dd>
-          <dt>Footprints</dt><dd>a trail of boot prints already pressed in</dd></dl>
+        <p>A thin layer of wet mud on the ground: puddles that spread a little and stop, smears that objects shove into
+          streaks, and muddy tracks they print as they move on. Left alone it dries lighter and matte, and cracks where
+          it was thick. Objects come out coated.</p>
+        <dl><dt>Puddle Depth</dt><dd>depth of the mud pools at the Sources</dd>
+          <dt>Stiffness</dt><dd>how soon spreading mud stops (higher = stiffer mud, thicker edges)</dd>
+          <dt>Drying Time</dt><dd>how long a thin smear takes to dry light and matte; thicker mud takes longer and
+            cracks</dd>
+          <dt>Mud Trail</dt><dd>how far a muddy object keeps printing tracks</dd></dl>
+      </div>
+    </article>
+    <article class="card">
+      <img src="img/deep.jpg" alt="A ball rolled round an oval through deep wet mud, leaving a ring of troughs and heaped rims beside a crate" loading="lazy">
+      <div class="body">
+        <h3>Deep Mud</h3>
+        <p>A thick layer of heavy, glossy mud over the ground, like a churned field after rain. Objects plough troughs
+          that keep their shape and heap the mud up beside them; a dropped crate sinks in. Water stands in the hollows.
+          The relief is real: the mud's surface is displaced in its own material (no extra objects).</p>
+        <dl><dt>Mud Depth</dt><dd>how deep the mud is (10 cm by default)</dd>
+          <dt>Thickness</dt><dd>how slowly it flows (viscosity, Pa·s)</dd>
+          <dt>Stiffness</dt><dd>how well troughs and rims hold their shape (higher = stiffer; lower = they slump back)</dd>
+          <dt>Texture</dt><dd>what the mud is made of: five scanned muds or your own map (see
+            <a href="#mud-texture">Mud Texture</a>)</dd>
+          <dt>Detail</dt><dd>strength of the fine relief: folds, clumps and grain (0 = only the simulated relief). It shows
+            after Stop and in Bake / F12, not in Live's lighter look</dd></dl>
       </div>
     </article>
     <article class="card">
@@ -212,10 +236,89 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
         <dl><dt>Puddle Depth</dt><dd>depth of the puddles at the Sources</dd>
           <dt>Drying Time</dt><dd>how long a wet track stays glossy</dd>
           <dt>Wet Trail</dt><dd>how far a wet object walks before its tracks stop</dd>
-          <dt>Splash</dt><dd>droplets from fast or stomping objects</dd></dl>
+          <dt>Splash</dt><dd>droplets from fast or stomping objects</dd>
+          <dt>Continuous Emit</dt><dd>objects keep leaking water where they touch (a dripping mop, a leaking bottle); they
+            stay wet</dd></dl>
+      </div>
+    </article>
+    <article class="card">
+      <img src="img/paint.jpg" alt="A pool of red house paint poured on asphalt, glossy with a rounded edge" loading="lazy">
+      <div class="body">
+        <h3>Paint</h3>
+        <p>House paint in your colour: a heavy, glossy layer that spreads slowly and stops where it runs thin. Objects
+          smear it and print painted tracks; it dries to a satin skin. Sun glints off the small bubbles that rise in a
+          fresh pour.</p>
+        <dl><dt>Color</dt><dd>the paint's colour as it looks (see <a href="#colour">Paint and Ink colour</a>)</dd>
+          <dt>Pool Depth</dt><dd>depth of the pours at the Sources</dd>
+          <dt>Thickness</dt><dd>how slowly it flows (viscosity, Pa·s)</dd>
+          <dt>Drying Time</dt><dd>how long it takes to dry from wet gloss to a satin skin</dd>
+          <dt>Paint Trail</dt><dd>how far a painted object keeps printing tracks</dd>
+          <dt>Continuous Emit</dt><dd>objects keep leaking paint where they touch</dd></dl>
+      </div>
+    </article>
+    <article class="card">
+      <img src="img/ink.jpg" alt="A black ink blot on white paper with a spray of fine droplets around it" loading="lazy">
+      <div class="body">
+        <h3>Ink</h3>
+        <p>Spilled ink in your colour: thin as water, so it splashes into fine droplets and spreads fast. Its colour
+          deepens with depth like a real dye, it wicks into porous floors, and its stain stays when it dries.</p>
+        <dl><dt>Color</dt><dd>its hue in a thin layer, as on white paper; a deep pool goes darker</dd>
+          <dt>Pool Depth</dt><dd>depth of the pools at the Sources</dd>
+          <dt>Splash</dt><dd>droplets flung off fast or landing objects</dd>
+          <dt>Absorbency</dt><dd>how porous the floor is: 0 = sealed (the stain stays where the ink lay), 1 = porous (it
+            wicks out with a feathered edge)</dd>
+          <dt>Drying Time</dt><dd>how long it takes to dry; the stain stays</dd>
+          <dt>Continuous Emit</dt><dd>objects keep leaking ink where they touch</dd></dl>
       </div>
     </article>
   </div>
+
+  <h3 id="colour">Paint and Ink colour</h3>
+  <p style="max-width:var(--measure)">Paint and Ink each have a <b>Color</b> picker in the settings box. The colour
+    changes the look at once, in Live and in a bake: no re-bake is needed. Paint shows the colour you pick; deep pools of strong colours
+    look a little richer, whites and pastels keep their tone at any depth. Ink is a dye: the picked colour is how a thin layer looks over white paper (more
+    exactly, a 1.25 mm pool), thinner ink is paler and a deep pool goes darker. A light or transparent ink lets the
+    floor's pattern show through, as real ink does; pick a darker colour to hide it.</p>
+  <div class="figs" style="max-width:var(--measure)">
+    <figure><img src="img/paint_colors.jpg" alt="Five paint pours on asphalt: white, black, red, blue and pale yellow" loading="lazy">
+      <figcaption class="caption">Paint in five colours on asphalt.</figcaption></figure>
+    <figure><img src="img/ink_colors.jpg" alt="Four ink pools on a tiled floor: black, blue, red and green" loading="lazy">
+      <figcaption class="caption">Ink in four colours on tiles: lighter inks let the grout show through.</figcaption></figure>
+  </div>
+
+  <h3 id="mud-texture">Mud Texture</h3>
+  <p style="max-width:var(--measure)">Deep Mud's <b>Texture</b> sets what the mud is made of: its colour and its fine
+    grain (grit, crumbs, stones, leaves). How it flows, wets and holds its shape stays the same, so you can change the
+    texture after a bake without baking again. The textures are packed into the .blend when you save.</p>
+  <div class="table-wrap" style="max-width:var(--measure)"><table>
+    <thead><tr><th>Texture</th><th>Looks like</th></tr></thead>
+    <tbody>
+      <tr><td>Brown Mud</td><td>Silty brown field mud (the default).</td></tr>
+      <tr><td>Brown Mud 2</td><td>A second brown mud, darker.</td></tr>
+      <tr><td>Mud with Rocks</td><td>Brown mud with gravel and stones in it.</td></tr>
+      <tr><td>Forest Mud</td><td>Dark forest mud with leaves in it.</td></tr>
+      <tr><td>Muddy Tracks</td><td>Reddish track mud, like a churned farm lane.</td></tr>
+      <tr><td>Custom</td><td>Your own <b>Colour Map</b> (needed: an 8-bit PNG or JPG albedo map, seamless) and an
+        optional <b>Height Map</b> of the same surface for its fine relief. A seamless, tiling map works best; its colours
+        are kept within a real soil's range. If a map cannot be read, the panel says so and Brown Mud is shown.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="figs three" style="max-width:var(--measure)">
+    <figure><img src="img/tex_brown.jpg" alt="Deep Mud with the Brown Mud texture: a ball sunk in churned mud beside a crate, puddles in the hollows" loading="lazy">
+      <figcaption class="caption">Brown Mud (default)</figcaption></figure>
+    <figure><img src="img/tex_brown2.jpg" alt="Deep Mud with the Brown Mud 2 texture: a ball sunk in churned mud beside a crate, puddles in the hollows" loading="lazy">
+      <figcaption class="caption">Brown Mud 2</figcaption></figure>
+    <figure><img src="img/tex_rocks.jpg" alt="Deep Mud with the Mud with Rocks texture: a ball sunk in churned mud beside a crate, puddles in the hollows" loading="lazy">
+      <figcaption class="caption">Mud with Rocks</figcaption></figure>
+    <figure><img src="img/tex_forest.jpg" alt="Deep Mud with the Forest Mud texture: a ball sunk in churned mud beside a crate, puddles in the hollows" loading="lazy">
+      <figcaption class="caption">Forest Mud</figcaption></figure>
+    <figure><img src="img/tex_tracks.jpg" alt="Deep Mud with the Muddy Tracks texture: a ball sunk in churned mud beside a crate, puddles in the hollows" loading="lazy">
+      <figcaption class="caption">Muddy Tracks</figcaption></figure>
+    <figure><img src="img/tex_custom.jpg" alt="Deep Mud with the Custom texture: a ball sunk in churned mud beside a crate, puddles in the hollows" loading="lazy">
+      <figcaption class="caption">Custom, here with a red clay map</figcaption></figure>
+  </div>
+  <p class="caption" style="max-width:var(--measure)">The same Deep Mud bake with each texture (EEVEE). The churned
+    middle shows as plain mud of the texture's colour (see <a href="#known-issues">known issues</a>).</p>
 </section>
 
 <section id="panel">
@@ -223,19 +326,22 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <div class="table-wrap"><table>
     <thead><tr><th>Item</th><th>What it does</th></tr></thead>
     <tbody>
-      <tr><td>Preset</td><td>Fresh Blood, Old Blood, Mud or Water. Click the thumbnail to choose.</td></tr>
+      <tr><td>Preset</td><td>Fresh Blood, Old Blood, Mud, Deep Mud, Water, Paint or Ink. Click the thumbnail to choose.</td></tr>
       <tr><td>Surface</td><td>Where the fluid lies. Pick your floor or ground and a fluid surface is fitted on top of it,
         as wide as its shorter side and turned with it. Your object is not changed.</td></tr>
       <tr><td>Size</td><td>Width of the fluid area, applied by Create / Rebuild Surface. 6 m by default.</td></tr>
       <tr><td>Resolution</td><td>512, 1024 or 2048 cells across. 1024 is the everyday choice; 2048 for close-ups,
         four times slower.</td></tr>
+      <tr><td>Live Resolution</td><td>Half or Full: the sim's resolution while Live runs (see
+        <a href="#live-resolution">Live Resolution</a>). Picking a preset sets it. Changing it while Live runs resets
+        the sim.</td></tr>
       <tr><td>Create / Rebuild Surface</td><td>Makes the fluid plane and its material for the current preset.</td></tr>
       <tr><td>Brushes</td><td>Collection of objects that push the fluid around.</td></tr>
       <tr><td>Sources</td><td>Collection of objects whose footprint starts as a pool (or puddle) and can keep pouring.</td></tr>
       <tr><td>Live / Stop</td><td>Runs the simulation in the viewport. The frame rate is shown under it.</td></tr>
       <tr><td>Reset</td><td>Back to the start: bed, fill layer, pools at the Sources.</td></tr>
-      <tr><td>Dirty / Wet the Brushes</td><td>Adds a blood, mud or water layer to the brush objects' materials. It shows
-        only where and when they touched the fluid.</td></tr>
+      <tr><td>Dirty / Wet / Paint / Ink the Brushes</td><td>Adds a blood, mud, water, paint or ink layer to the brush
+        objects' materials. It shows only where and when they touched the fluid.</td></tr>
       <tr><td>Bake Folder</td><td>Where the EXR frames go. <code>//fluid_cache/</code> = next to the .blend file.</td></tr>
       <tr><td>Bake Frames</td><td>Simulates the scene's frame range and switches the material to the baked frames.</td></tr>
     </tbody>
@@ -247,11 +353,10 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <h3>Brushes</h3>
   <p>Any mesh in the Brushes collection displaces the fluid where its underside reaches it: a sliding object plows a
     bow wave and leaves a thin streaky film, a rolling one presses ruts with berms on both sides, a falling one splashes.
-    Animated, simulated or hand-moved objects all work. Faster objects are handled with more substeps automatically; in
-    mud, an object dragged very fast sheds the top of its bow pile as flying clods instead of stacking it up.</p>
+    Animated, simulated or hand-moved objects all work. Faster objects are handled with more substeps automatically.</p>
   <p>Objects that touched the fluid get coated where they touched it once you press <b>Dirty the Brushes</b> (or
     <b>Wet the Brushes</b> for water): a ball rolled through blood carries a band round its middle, a board dragged
-    through mud sinks into the channel it cuts.</p>
+    through mud comes out with its edge caked.</p>
   <h3>Sources</h3>
   <p>Draw the outline of a pool or puddle with a flat mesh and put it in the Sources collection. At Reset its footprint
     fills to <b>Pool Depth</b>. Two optional custom properties on a source object (Object Properties › Custom Properties):</p>
@@ -265,21 +370,84 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <p>An object can be a source and a brush at the same time, for example a leaking bag that is dragged across the floor.</p>
 </section>
 
+<section id="mesh">
+  <h2>Walls, stairs and objects</h2>
+  <p>Pick a wall, a staircase or any other mesh as the <b>Surface</b> and the fluid runs over the object itself: blood
+    splashed high on a wall runs down it in drips that stop where they run thin, water spilled on a landing sheets down
+    the risers and pools on every tread. The panel then says <b>Wrapped on mesh</b>; flat or gently uneven ground still
+    gets the classic fitted surface (<b>Floor</b>). Advanced › Surface Mode lets you choose by hand.</p>
+  <figure><img src="img/wall.jpg" alt="Fresh blood running down a plaster wall in drips with beads at their tips" loading="lazy">
+    <figcaption class="caption">Fresh Blood on a wall: runs that swell into a bead, stall and move on.</figcaption></figure>
+  <figure><img src="img/stairs.jpg" alt="Water running down worn outdoor concrete steps" loading="lazy">
+    <figcaption class="caption">Water on stairs: the spill creeps across each tread, then drops down the riser.</figcaption></figure>
+  <ul>
+    <li>Brushes push and smear the fluid on any side of the object; Sources fill and pour where they touch it
+      (<code>vf_depth</code>, <code>vf_rate</code> as on the floor).</li>
+    <li>Objects that touch the fluid get bloody or wet where they touched, as on the floor.</li>
+    <li>Live, Reset and Bake work the same; Bake renders need no add-on. Your own UV maps are never changed (the add-on
+      adds its own UV map, <code>VF_SimUV</code>).</li>
+    <li>Blood is drawn as a thin film just over the surface (an object named <code>&lt;surface&gt;_VF_Shell</code>);
+      water as a wet layer in the surface's own material (no extra geometry).</li>
+    <li><b>Wrap only where the fluid goes.</b> The Resolution is shared by the whole surface: a 1.3 × 1.5 m patch of wall
+      at 2048 gets sub-millimetre detail (drips with beads), a whole room gets centimetres. Cut the part the blood or
+      water will reach into its own object and pick that as the Surface.</li>
+  </ul>
+  <h3>Limits in this version</h3>
+  <ul>
+    <li>One object as the surface (join walls and floor into one mesh). The surface stays still during the sim.</li>
+    <li>No splash and no falling drops on a mesh: fluid on an underside spreads along it instead of dripping off.</li>
+    <li>Mud, Deep Mud, Paint and Ink work on floors only. Since 2.10 a floor follows your ground's real height
+      (hills, a bowl, steps seen from above), so the fluid runs downhill and pools in the dips.</li>
+    <li>Detail depends on Resolution and on the size of the object: a big wall at 1024 is coarser than a small one.
+      Runs come out a little shorter and finer at 2048 than at 1024.</li>
+    <li>Drips with beads form from splashes, smears and stalled runs; a big continuous pour still comes down as a sheet.</li>
+    <li>Water stays on the surface: it does not leave a step's edge as a free-falling curtain.</li>
+  </ul>
+</section>
+
 <section id="render">
   <h2>Live, Bake, Render</h2>
   <p><b>Live</b> is for finding the motion: it runs as fast as your card allows and reacts while you move things. It is
     not frame-exact. <b>Bake Frames</b> steps through the frame range at a fixed rate and writes two EXR sequences per frame
     (<code>&lt;Surface&gt;_0001.exr</code> and, when the look needs it, <code>&lt;Surface&gt;_b_0001.exr</code>). The
     material reads them like any image sequence, so renders need no Python and no add-on: send the .blend and the bake
-    folder to a farm.</p>
-  <div class="note"><p>For EEVEE, turn on <b>Raytracing</b> in the render settings: wet reflections and puddles depend on it.
-    Cycles needs nothing extra.</p></div>
+    folder to a farm. Save the .blend before you bake and keep the Bake Folder relative (the default
+    <code>//fluid_cache/</code>): the material then finds the frames next to the .blend wherever the two go.</p>
+  <div class="note"><p>For EEVEE, turn on <b>Raytracing</b> in the render settings: wet reflections, glossy paint and ink,
+    and the reflections in Deep Mud's puddles depend on it. Cycles needs nothing extra.</p></div>
   <div class="figs">
     <figure><img src="img/water_track.jpg" alt="Wet ball tracks on concrete fading as they dry" loading="lazy">
       <figcaption class="caption">Water: tracks fade over Wet Trail, then dry over Drying Time.</figcaption></figure>
-    <figure><img src="img/mud_plank.jpg" alt="A plank pushed through mud with a heap at its front" loading="lazy">
-      <figcaption class="caption">Mud: a dragged plank sinks into the channel it cuts; a rolled ball leaves a rut with berms.</figcaption></figure>
+    <figure><img src="img/mud_plank.jpg" alt="A plank dragged through a mud puddle, smearing it into streaks" loading="lazy">
+      <figcaption class="caption">Mud: a dragged plank smears the puddle into streaks; a rolled ball prints a muddy track.</figcaption></figure>
+    <figure><img src="img/deep_low.jpg" alt="Deep mud seen low over the field: a ball, troughs with heaped rims, water in the hollows" loading="lazy">
+      <figcaption class="caption">Deep Mud: troughs keep their shape, rims stand, water collects in the hollows.</figcaption></figure>
+    <figure><img src="img/deep_rim.jpg" alt="Close-up of a trough wall in deep wet mud with a glossy sheen" loading="lazy">
+      <figcaption class="caption">Deep Mud close up: a trough wall, wet sheen over silty mud.</figcaption></figure>
   </div>
+  <h3 id="live-resolution">Live Resolution</h3>
+  <p>While Live runs, the sim can run at <b>Half</b> the Resolution (a 1024 surface runs Live at 512): about four times
+    less work, so Live keeps up with real time. <b>Bake Frames</b> always simulates at the full Resolution, and so does
+    <b>Reset</b> outside Live. Picking a preset sets Live Resolution: <b>Half</b> for Deep Mud, Mud, Water, Paint and Ink,
+    <b>Full</b> for Fresh Blood and Old Blood (their look is the outline, which Half makes coarser). Choose
+    <b>Full</b> when Live should show exactly what Bake makes. A Wrap Object surface (walls, stairs) always runs Live at
+    Full.</p>
+  <p>On a floor, changing Live Resolution while Live runs resets the sim to its start state (what you moved around is gone). Picking
+    a preset during Live does the same when the preset changes Live Resolution, for example Water (Half) to Fresh Blood
+    (Full).</p>
+  <p><kbd>F12</kbd> runs no simulation: it renders what the surface holds. After a Bake that is the baked frame, at full
+    resolution. After you stop a Half Live without a Reset or a Bake, it is the half-resolution state, so press Reset or
+    Bake before a final render.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Demo scene</th><th>Live Resolution</th><th>Viewport while Live runs</th></tr></thead>
+    <tbody>
+      <tr><td>Deep Mud</td><td>Half (default)</td><td>about 48 fps, the sim in real time</td></tr>
+      <tr><td>Water</td><td>Half (default)</td><td>about 42 fps</td></tr>
+      <tr><td>Water</td><td>Full</td><td>about 15 fps</td></tr>
+    </tbody>
+  </table></div>
+  <p class="caption">Measured with the timeline playing, Resolution 1024, a 1574 × 888 viewport in Rendered shading
+    (EEVEE), on an RTX 5050 (8 GB). Your numbers depend on the card and the viewport size.</p>
 </section>
 
 <section id="advanced">
@@ -289,15 +457,16 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <thead><tr><th>Setting</th><th>What it does</th></tr></thead>
     <tbody>
       <tr><th colspan="2">Fluid</th></tr>
-      <tr><td>Viscosity</td><td>Thickness, Pa·s. Water 0.001, fresh blood 0.004, honey 10, soft mud 10–100.</td></tr>
+      <tr><td>Viscosity</td><td>Thickness, Pa·s. Water 0.001, fresh blood 0.004, thin mud 1, honey 10.</td></tr>
       <tr><td>Density</td><td>kg/m³. Blood 1060, wet mud 1600–2000.</td></tr>
-      <tr><td>Yield Stress</td><td>How well it holds its shape. 0 levels out like a liquid; mud that keeps boot prints 1000+.</td></tr>
-      <tr><td>Lumpiness</td><td>Uneven material: stiffness varies in lumps, so berms tear in places and hold in others.</td></tr>
+      <tr><td>Yield Stress</td><td>How well it holds its shape. 0 levels out like a liquid; thin mud 2–10 (puddles stop with a rim).</td></tr>
+      <tr><td>Lumpiness</td><td>Uneven material: stiffness varies in lumps, so berms tear in places and hold in others.
+        Deep Mud: also how churned its surface starts at Reset (old ruts, prints and clods; 0 = a smooth slab).</td></tr>
       <tr><th colspan="2">Spreading</th></tr>
       <tr><td>Edge Thickness</td><td>Pools stop spreading over dry floor at about this thickness. Blood 2–3 mm.</td></tr>
       <tr><td>Wet Edge Thickness</td><td>The same over floor that was already wet: fluid closes back in over its own smear.</td></tr>
       <tr><th colspan="2">Start state</th></tr>
-      <tr><td>Fill Depth</td><td>A layer covering the whole area at Reset (0 = dry floor; Mud Depth for mud).</td></tr>
+      <tr><td>Fill Depth</td><td>A layer covering the whole area at Reset (0 = dry floor).</td></tr>
       <tr><td>Pool Depth</td><td>Depth of the pools at the Sources.</td></tr>
       <tr><td>Bed Unevenness / Bed Scale</td><td>Height and width of the gentle bumps and dips under the fluid.</td></tr>
       <tr><td>Footprints</td><td>Boot prints already pressed into the fill layer at Reset.</td></tr>
@@ -307,9 +476,8 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
       <tr><td>Bristle Scale</td><td>Drag lines per metre (Streaks).</td></tr>
       <tr><td>Brush Grip</td><td>1: fluid sticks to the sliding object and half of it goes along; 0: it slides over.</td></tr>
       <tr><td>Compaction</td><td>Share of what a descending object presses out that is packed dense instead of pushed aside.</td></tr>
-      <tr><td>Spatter</td><td>Splash: how much a fast object flings off as droplets and short streaks (0 = none). For Mud it is
-        how many clods a moving object throws per second (1.6 by default); a very fast object always sheds part of the
-        pile it pushes, even at 0.</td></tr>
+      <tr><td>Spatter</td><td>Splash: how much a fast object flings off as droplets and short streaks (0 = none). Deep
+        Mud: how often it throws clumps; a landing object and a very fast one still throw clumps at 0.</td></tr>
       <tr><th colspan="2">Water</th></tr>
       <tr><td>Track Film</td><td>Thickness of the film a fully wet object leaves on dry floor.</td></tr>
       <tr><td>Drying Unevenness</td><td>How unevenly the floor dries (0 = all at the same rate).</td></tr>
@@ -338,11 +506,51 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <li><b>Scale matters.</b> The fluid uses real units: a 6 m surface at 1024 has 6 mm cells. Keep objects at real size.</li>
     <li><b>Close-ups:</b> shrink Size to the area you need before raising Resolution. A 2 m area at 1024 is sharper than
       6 m at 2048 and four times faster.</li>
-    <li><b>Floors and gentle ground only</b> in this version: the fluid lies on a flat or gently uneven surface. Walls,
-      stairs and other objects come in version 2.6.</li>
+    <li><b>Walls and stairs</b> (2.6): pick the mesh itself as Surface; see <a href="#mesh">Walls, stairs and objects</a>.</li>
     <li><b>Water in EEVEE</b> is drawn inside your floor's own material (a wet layer and a clear coat), because EEVEE cannot
       reflect through a see-through surface. If your floor does not use a Principled BSDF, an approximate look is used.</li>
-    <li><b>Live frame rate</b> drops with fast objects and 2048. Use 512 or 1024 while animating; bake at the final setting.</li>
+    <li><b>Live frame rate</b> drops with fast objects and 2048. Keep Live Resolution at Half and use 512 or 1024 while
+      animating; bake at the final setting.</li>
+  </ul>
+  <h3 id="known-issues">Limits and known issues in 2.12</h3>
+  <ul>
+    <li><b>Deep Mud looks different from 2.11.</b> Its default look changed in 2.12 (see <a href="#changes">Version
+      history</a>). Scenes and bakes from 2.11 open and render with the new look; no re-bake is needed.</li>
+    <li><b>Churned Deep Mud loses its texture's grain.</b> Where objects churn the mud, the texture's stones, grit and
+      leaves do not travel with it: the churned mud shows as plain mud of the texture's colour. The stones of Mud with
+      Rocks stretch a little along steep rims.</li>
+    <li><b>Deep Mud around a half-sunk object.</b> An object partly sunk and partly hovering, or two objects closer than
+      about 8 cm, can show mud filled in under the hovering part (display only; the sim is right).</li>
+    <li><b>Ink reflects what is above it.</b> A pool seen from straight above mirrors the ceiling or sky; in a dim scene it
+      looks matte, as real ink does. Ink's feathered edge and its finest droplets are millimetres across: they show where
+      the sim's cells are that fine (Bake on a floor of a metre or two), not at Live Half on a big floor.</li>
+    <li><b>Light inks show the floor.</b> A transparent ink colour lets tiles and grout show through a pool, as real dye
+      does; pick a darker colour to hide them.</li>
+    <li><b>Soft Deep Mud in Live.</b> With a low Stiffness, troughs slump back a little less in Live at Half than in the
+      bake. Judge soft settings from a bake, or set Live Resolution to Full.</li>
+    <li><b>F12 after a Half Live</b> without a Bake renders the half-resolution state. Press Reset or Bake first.</li>
+    <li><b>Deep Mud looks lighter in Live.</b> While Live runs, the viewport draws a lighter version of the Deep Mud
+      surface with a simpler relief, and the Detail slider has no effect on it: a change shows after you press Stop.
+      Bake and F12 always use the full material.</li>
+    <li><b>Undo after Live is not handled.</b> <kbd>Ctrl</kbd>+<kbd>Z</kbd> after a Live run can bring back a step
+      recorded while Live ran, so Live's look comes back with Live off: Deep Mud's lighter viewport look, and for Water
+      a look that can also reach F12 renders. Start and stop Live once to put the full look back.</li>
+    <li><b>The demo floor's cheap Live look is demo-only.</b> In the Deep Mud demo the floor draws a lighter version of
+      its material while Live runs (F12 and Bake use the full one). Your own ground with the add-on's mud layer keeps its
+      full material in Live, which costs more frames per second.</li>
+    <li><b>Wrap Object surfaces run Live at Full.</b> Live Resolution Half applies to floors only.</li>
+    <li><b>Saved files and folder names.</b> The add-on stores its scan under a bare file name and the baked frames
+      under the Bake Folder as you set it (relative by default, when the .blend was saved before the Bake), but Blender
+      itself records save paths in every .blend file (the file's own folder and the last Save As folder). Keep that in mind
+      before sharing a scene whose folder names are private.</li>
+    <li>Deep Mud counts its substeps from Mud Depth alone: Sources or a Start Image much deeper than Mud Depth may need
+      a higher Max Substeps with very fast objects.</li>
+    <li>At the slider ends (a very soft Stiffness, a very deep Mud Depth or a high Lumpiness) the patch's soft edge
+      reaches its limit of a fifth of Size, so full depth covers less of the area; Stiffness reshapes the patch at the
+      next Reset.</li>
+    <li>The demo builder carries a condition that is always true (code tidy-up only; nothing changes on screen).</li>
+    <li>A deep-mud scene made with 2.7 is converted only by the Mud preset (to thin mud, at Reset). Switched to Deep
+      Mud it is not converted: it shows flat mud in the old look.</li>
   </ul>
 </section>
 
@@ -357,12 +565,13 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <details><summary>The render shows the fluid from Live, not the bake.</summary>
     <p>Press Stop, then Bake Frames. After a bake the material reads the baked frames; Live switches it back.</p></details>
   <details><summary>The baked frames are missing on another computer or the farm.</summary>
-    <p>Keep the Bake Folder relative (<code>//fluid_cache/</code>) and copy that folder along with the .blend.</p></details>
+    <p>Save the .blend before you bake, keep the Bake Folder relative (<code>//fluid_cache/</code>) and copy that
+      folder along with the .blend. Bakes made before 2.9.0 still render while their frames stay where they were baked, but they store the frames by their full path: to move the .blend or send it to a farm, bake again in the saved file with the Bake Folder relative.</p></details>
   <details><summary>A very fast object leaves a tall wall of fluid.</summary>
     <p>Raise Spatter so the pile breaks into splash, or raise Max Substeps in Advanced.</p></details>
   <details><summary>Live is slow.</summary>
-    <p>Lower Resolution to 512 while animating, or reduce Size. The first start can take a few seconds while Blender
-      compiles the GPU shaders.</p></details>
+    <p>Set Live Resolution to Half (the default for Deep Mud, Mud, Water, Paint and Ink), lower Resolution to 512 while animating,
+      or reduce Size. The first start can take a few seconds while Blender compiles the GPU shaders.</p></details>
 </section>
 
 <section id="changes">
@@ -370,6 +579,41 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <div class="table-wrap"><table>
     <thead><tr><th>Version</th><th>Changes</th></tr></thead>
     <tbody>
+      <tr><td>2.12</td><td>Deep Mud: new <a href="#mud-texture">Mud Texture</a> option: five scanned muds (Brown Mud,
+        Brown Mud 2, Mud with Rocks, Forest Mud, Muddy Tracks) or your own Colour Map and Height Map, packed into the
+        .blend. A more realistic Deep Mud: soft satin gloss that follows the relief, less texture smearing on steep
+        slopes, each texture's colour matched to its real soil, a rolling ball that sits in the mud instead of on it, objects that come out
+        with a textured coat of mud, and the mud a sinking crate pushes out from under itself.</td></tr>
+      <tr><td>2.11</td><td>New <b>Paint</b> and <b>Ink</b> presets, each with a Color picker (see
+        <a href="#colour">Paint and Ink colour</a>). Paint: heavy glossy house paint that spreads slowly and stops,
+        smears, prints tracks and dries to a satin skin; sun glints off the bubbles in a fresh pour. Ink: thin as water,
+        splashes into fine droplets, deepens with depth like a dye, wicks into porous floors (Absorbency) and leaves a
+        stain when it dries. Paint the Brushes / Ink the Brushes coat objects that touched it.</td></tr>
+      <tr><td>2.10</td><td>Floors follow the ground: pick uneven ground (hills, a bowl, steps) as the Surface and the
+        fluid sits on its real height, runs downhill, pools in the dips and fills a bowl from the bottom, for every floor
+        preset.</td></tr>
+      <tr><td>2.9</td><td>New Deep Mud preset: a thick layer of heavy, glossy mud over the ground. Objects plough troughs
+        that keep their shape, heap the mud into rims and sink in; water stands in the hollows. The relief is the mud's
+        own surface, displaced in its material (no extra objects), and bakes render without the add-on. New Deep Mud
+        demo and demo file. New Live Resolution option: Live runs at half resolution for Deep Mud, Mud and Water (bakes
+        stay full), so Live keeps up with real time. Live also runs faster at Full: the add-on no longer reloads its images on every
+        frame. Fixed: a Bake could depend on what
+        ran before it (the frame it started from, an earlier Live run); a file saved while Live ran could reopen with a
+        Live-only look that reached F12; a Bake stored its frames by their full path (with your home folder), so a .blend
+        moved with its bake folder lost the bake: a relative Bake Folder now stays relative. See
+        <a href="#known-issues">Limits and known issues</a>.</td></tr>
+      <tr><td>2.8</td><td>Mud is now a thin layer like blood and water: mud puddles, smears, muddy tracks printed by objects,
+        drying to a light cracked crust. No more displaced mesh: Mud runs about as fast as Water in Live. New mud demo on
+        concrete. The mud is drawn in the ground's own material, so it takes on the ground's texture (other materials:
+        a layer over it). Deep ruts and berms are gone: a 2.7 mud scene turns into thin mud at Reset (Size kept). Reset is much faster on walls and on a surface that has not changed. Water: Continuous Emit (objects leak water as
+        they move or rest). The add-on's nodes are laid out neatly, beside your own nodes, which do not move.</td></tr>
+      <tr><td>2.7</td><td>Blood on walls looks and moves much more like real blood: runs swell into a bead at the tip, stall
+        and move on, thin films stay glossy and see-through, a wipe leaves streaks; new daylit wall demo. Water on stairs:
+        wet concrete instead of polished stone, a bead of water along every step edge, ripples that follow the flow; new
+        outdoor stairs demo. Fixed: a stairs or object Source poured a slightly different amount on every run; the
+        add-on crashed on Blender's OpenGL backend.</td></tr>
+      <tr><td>2.6</td><td>Fluid on any mesh: blood runs down walls in drips, water flows down stairs; objects push, smear
+        and pick up the fluid on any side of the object. Floors work exactly as before.</td></tr>
       <tr><td>2.5.2</td><td>Mud: churned mud (ruts, berms, the lane behind a dragged object) now looks wet, smeared and darker
         than untouched mud; moving objects throw clods of mud. Fixed spikes when an object is dragged very fast through mud.</td></tr>
       <tr><td>2.5.1</td><td>Fixed water and mud coats on objects appearing all at once at first contact; they now grow where and
