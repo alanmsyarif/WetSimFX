@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WetSimFX Manual</title>
-<meta name="description" content="User manual for WetSimFX, a real-time blood, mud, water, paint and ink simulation add-on for Blender.">
+<meta name="description" content="User manual for WetSimFX, a real-time blood, mud, water, paint, ink and oil simulation add-on for Blender.">
 <style>
 :root {
   --bg: #f6f4f1; --surface: #ffffff; --ink: #1d1b19; --muted: #5f5a54; --line: #e2ddd6;
@@ -86,6 +86,7 @@ details summary { cursor: pointer; font-weight: 600; }
 details p { margin: 0.5rem 0 0; color: var(--muted); }
 .figs { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .figs.three { grid-template-columns: repeat(3, 1fr); }
+.figs figure { margin: 0; }
 footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 1rem; max-width: var(--measure); }
 
 @media (max-width: 860px) {
@@ -109,6 +110,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <li><a href="#presets">Presets</a></li>
     <li><a href="#panel">The panel</a></li>
     <li><a href="#objects">Brushes &amp; Sources</a></li>
+    <li><a href="#real-coat">Real Coat</a></li>
     <li><a href="#render">Live, Bake, Render</a></li>
     <li><a href="#advanced">Advanced settings</a></li>
     <li><a href="#tips">Tips &amp; limits</a></li>
@@ -120,14 +122,14 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
 <main>
 <section class="hero" id="overview">
   <h1>WetSimFX</h1>
-  <p class="lede">Blood, mud, water, paint and ink that behave like the real thing, simulated on your GPU in real time
+  <p class="lede">Blood, mud, water, paint, ink and oil that behave like the real thing, simulated on your GPU in real time
     inside Blender. Objects push, smear and splash the fluid, carry it away on their surfaces, and leave tracks that dry.</p>
   <img src="img/fresh.jpg" alt="A wooden plank dragged through a pool of fresh blood on concrete, leaving a smear and droplets" width="1600" height="900">
   <p class="caption">Fresh Blood preset: a plank dragged through a pool. Rendered in EEVEE from a baked simulation.</p>
   <ul class="facts">
     <li><b>Blender</b> 5.3 or newer</li>
     <li><b>Renderers</b> EEVEE and Cycles</li>
-    <li><b>Presets</b> Fresh Blood, Old Blood, Mud, Deep Mud, Water, Paint, Ink</li>
+    <li><b>Presets</b> Fresh Blood, Old Blood, Mud, Deep Mud, Water, Paint, Ink, Oil, Snow</li>
     <li><b>Output</b> EXR sequence, no add-on needed at render time</li>
     <li><b>Solver</b> 2D height field (not a 3D fluid sim)</li>
   </ul>
@@ -148,7 +150,8 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <p>Optional: <code>wetsimfx-&lt;version&gt;-demo-mud.blend</code> and <code>wetsimfx-&lt;version&gt;-demo-deepmud.blend</code>
     are ready Mud and Deep Mud scenes with scanned ground, wood and sky packed inside (CC0, Poly Haven). Open one with the
     add-on installed and press Live or Bake. The add-on itself carries five CC0 scans from Poly Haven, Deep Mud's
-    <a href="#mud-texture">Mud Textures</a>; their credits are in <code>CREDITS.txt</code> inside the add-on.</p>
+    <a href="#mud-texture">Mud Textures</a>, and two CC0 snow scans from ambientCG for Snow's fine relief; their
+    credits are in <code>CREDITS.txt</code> inside the add-on.</p>
 </section>
 
 <section id="quick-start">
@@ -186,15 +189,21 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
         <dl><dt>Pool Depth</dt><dd>depth of the pools at the Sources</dd>
           <dt>Splash</dt><dd>droplets flung off fast objects</dd>
           <dt>Streaks</dt><dd>drag lines per metre a sliding object leaves</dd>
-          <dt>Continuous Emit</dt><dd>objects keep leaking blood where they touch</dd></dl>
+          <dt>Continuous Emit</dt><dd>objects keep leaking blood where they touch</dd>
+          <dt>Surface</dt><dd>what it lies on: glass, glazed tile, painted / sealed, plastic / waxed, oily / non-stick, raw wood, fabric / paper. Sets how far it spreads, what a run leaves and how it dries</dd>
+          <dt>Wettability</dt><dd>its contact angle on the surface, degrees (glass 15, sealed floors 37&#8211;65, plastic 85, non-stick 140)</dd>
+          <dt>Stain Age</dt><dd>how long before the shot it was spilled: thin films set in minutes, pools in hours; red to brown over days; cracks, then flakes</dd></dl>
       </div>
     </article>
     <article class="card">
       <img src="img/blood.jpg" alt="Old blood smeared by a plank" loading="lazy">
       <div class="body">
         <h3>Old Blood</h3>
-        <p>Darker maroon blood that has started to dry: thin films go matte and brown with time.</p>
-        <dl><dt>Settings</dt><dd>same as Fresh Blood</dd></dl>
+        <p>Darker maroon blood ten minutes after it was spilled: thin films have set and gone matte; pools are still wet.
+          How it dries follows the Surface: on glass and glaze it spreads thin and dries to a crazed, then flaking crust;
+          on plastic and wax it stays in tall beads and a run leaves droplets, not a film; on fabric it soaks in with a
+          soft edge.</p>
+        <dl><dt>Settings</dt><dd>same as Fresh Blood (Stain Age starts at 10 min)</dd></dl>
       </div>
     </article>
     <article class="card">
@@ -224,7 +233,10 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
           <dt>Texture</dt><dd>what the mud is made of: five scanned muds or your own map (see
             <a href="#mud-texture">Mud Texture</a>)</dd>
           <dt>Detail</dt><dd>strength of the fine relief: folds, clumps and grain (0 = only the simulated relief). It shows
-            after Stop and in Bake / F12, not in Live's lighter look</dd></dl>
+            after Stop and in Bake / F12, not in Live's lighter look</dd>
+          <dt>Tracks and Footprints</dt><dd>old wheel ruts and boot-print trails pressed into the mud at Reset (on by
+            default). Off: none, the lumps and clods stay (Lumpiness 0 under Advanced makes a smooth slab). Press
+            Reset after changing it</dd></dl>
       </div>
     </article>
     <article class="card">
@@ -247,8 +259,9 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
         <h3>Paint</h3>
         <p>House paint in your colour: a heavy, glossy layer that spreads slowly and stops where it runs thin. Objects
           smear it and print painted tracks; it dries to a satin skin. Sun glints off the small bubbles that rise in a
-          fresh pour.</p>
-        <dl><dt>Color</dt><dd>the paint's colour as it looks (see <a href="#colour">Paint and Ink colour</a>)</dd>
+          fresh pour. On a floor or over any object: tipped over on stairs, it heaps on the treads and creeps over the
+          edges (see <a href="#mesh">Walls, stairs and objects</a>).</p>
+        <dl><dt>Color</dt><dd>the paint's colour as it looks (see <a href="#colour">Paint, Ink and Oil colour</a>)</dd>
           <dt>Pool Depth</dt><dd>depth of the pours at the Sources</dd>
           <dt>Thickness</dt><dd>how slowly it flows (viscosity, Pa·s)</dd>
           <dt>Drying Time</dt><dd>how long it takes to dry from wet gloss to a satin skin</dd>
@@ -261,30 +274,111 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
       <div class="body">
         <h3>Ink</h3>
         <p>Spilled ink in your colour: thin as water, so it splashes into fine droplets and spreads fast. Its colour
-          deepens with depth like a real dye, it wicks into porous floors, and its stain stays when it dries.</p>
+          deepens with depth like a real dye, it wicks into porous surfaces, and its stain stays when it dries. On a
+          floor or over any object: spilled on stairs, it runs down riser after riser.</p>
         <dl><dt>Color</dt><dd>its hue in a thin layer, as on white paper; a deep pool goes darker</dd>
           <dt>Pool Depth</dt><dd>depth of the pools at the Sources</dd>
-          <dt>Splash</dt><dd>droplets flung off fast or landing objects</dd>
-          <dt>Absorbency</dt><dd>how porous the floor is: 0 = sealed (the stain stays where the ink lay), 1 = porous (it
-            wicks out with a feathered edge)</dd>
+          <dt>Splash</dt><dd>droplets flung off fast or landing objects (greyed out on a wrapped object: no splash there)</dd>
+          <dt>Absorbency</dt><dd>how porous the surface is, a floor or a wrapped object: 0 = sealed (the stain stays where
+            the ink lay), 1 = porous (it wicks out with a feathered edge)</dd>
           <dt>Drying Time</dt><dd>how long it takes to dry; the stain stays</dd>
           <dt>Continuous Emit</dt><dd>objects keep leaking ink where they touch</dd></dl>
       </div>
     </article>
+    <article class="card">
+      <img src="img/oil.jpg" alt="A red oil can tipped over in a dark, glossy pool of motor oil on concrete; a tyre has rolled through it and left a track" loading="lazy">
+      <div class="body">
+        <h3>Oil</h3>
+        <p>Spilled motor oil in your colour. It creeps out slowly in lobes and never dries. A pool is dark and glossy;
+          ahead of it, thin oil creeps into the ground's texture as an amber margin with the grain showing through,
+          wider for minutes. It soaks in and leaves a dark stain that stays, mottled by the ground. Objects that roll
+          through it come out oily and print dark, glossy tracks. On a floor or over any object.</p>
+        <dl><dt>Color</dt><dd>its colour in a thin layer, as over white; a deep pool goes near-black (see
+            <a href="#colour">Paint, Ink and Oil colour</a>)</dd>
+          <dt>Pool Depth</dt><dd>depth of the pools at the Sources</dd>
+          <dt>Splash</dt><dd>drops flung off fast objects: a few large, stretched ones and many fine ones (greyed out
+            on a wrapped object: no splash there)</dd>
+          <dt>Absorbency</dt><dd>how porous and rough the ground is: thin oil creeps into its texture ahead of a pool
+            and soaks in. 0 = sealed and smooth (no margin), 1 = porous</dd>
+          <dt>Wet Ground</dt><dd>how rain-wet the ground is: oil on it spreads a thin rainbow film (floors only)</dd>
+          <dt>Continuous Emit</dt><dd>objects keep leaking oil where they touch</dd></dl>
+      </div>
+    </article>
+    <article class="card">
+      <img src="img/snow.jpg" alt="A pair of rubber boots standing in settled snow beside their prints, a stone and a tyre rut with broken berms, under a low winter sun" loading="lazy">
+      <div class="body">
+        <h3>Snow</h3>
+        <p>A layer of snow on the ground with real weight. Objects press prints with steep walls into it and pack the
+          snow under them harder; the mass stays, nothing flows. Give a body a <b>Weight</b> (kg) and it sinks by what
+          the snow under it can hold: 80 kg on two boots sinks about 2 cm into settled snow, about 3 cm on one boot. A
+          driven tyre (<b>Plough</b> 1) bulldozes snow aside into broken berms. Kicked lumps fly, land and stay or
+          shatter. Edges crumble, loose snow slides to its angle of repose. On a floor only.</p>
+        <dl><dt>Depth</dt><dd>how deep the snow is (10 cm by default, 2-30 cm)</dd>
+          <dt>Density</dt><dd>how dense it is at Reset, kg/m3, with its class: Fresh under 120, Settled under 300,
+            Old under 400, Packed above. Denser snow holds more: things sink less. Press Reset after changing it</dd>
+          <dt>Temperature</dt><dd>colder snow is looser and slides at a lower angle; near 0 &deg;C it packs harder,
+            heaps steeper and its lumps stick together</dd>
+          <dt>Tracks and Footprints</dt><dd>old boot trails and a tyre rut pressed in at Reset, partly snowed over (on
+            by default). Off: an untrodden field with its drifts and wind ripples. Press Reset after changing it</dd>
+          <dt>Detail</dt><dd>strength of the fine relief and sparkle. Full detail shows in F12 and Bake, not in Live's
+            lighter look</dd>
+          <dt>Debris</dt><dd>fine specks of dirt in the snow, more where it was trodden</dd>
+          <dt>Texture</dt><dd>Built-in (scanned snow relief) or Custom: your own Height Map, and an optional Colour Map
+            for dirty or slushy snow (see <a href="#snow-texture">Snow Texture</a>)</dd>
+          <dt>Weight, Sink Target, Plough</dt><dd>on the active brush (see <a href="#snow">Snow: weight and
+            ploughing</a>)</dd></dl>
+      </div>
+    </article>
   </div>
 
-  <h3 id="colour">Paint and Ink colour</h3>
+  <h3 id="colour">Paint, Ink and Oil colour</h3>
   <p style="max-width:var(--measure)">Paint and Ink each have a <b>Color</b> picker in the settings box. The colour
     changes the look at once, in Live and in a bake: no re-bake is needed. Paint shows the colour you pick; deep pools of strong colours
     look a little richer, whites and pastels keep their tone at any depth. Ink is a dye: the picked colour is how a thin layer looks over white paper (more
     exactly, a 1.25 mm pool), thinner ink is paler and a deep pool goes darker. A light or transparent ink lets the
-    floor's pattern show through, as real ink does; pick a darker colour to hide it.</p>
+    surface's pattern show through, as real ink does; pick a darker colour to hide it.</p>
+  <p style="max-width:var(--measure)">Oil works like Ink. The colour you pick is how a 0.2 mm layer looks over white.
+    A pool a few millimetres deep is many such layers, so it goes near-black in any colour. The colour shows where the
+    oil runs thin: the amber margin ahead of a pool and a print. The stain oil leaves darkens the ground whatever the colour.</p>
   <div class="figs" style="max-width:var(--measure)">
     <figure><img src="img/paint_colors.jpg" alt="Five paint pours on asphalt: white, black, red, blue and pale yellow" loading="lazy">
       <figcaption class="caption">Paint in five colours on asphalt.</figcaption></figure>
     <figure><img src="img/ink_colors.jpg" alt="Four ink pools on a tiled floor: black, blue, red and green" loading="lazy">
       <figcaption class="caption">Ink in four colours on tiles: lighter inks let the grout show through.</figcaption></figure>
+    <figure><img src="img/oil_colors.jpg" alt="The same oil spill on concrete in three colours: used motor oil, new oil and cooking oil" loading="lazy">
+      <figcaption class="caption">Oil in three colours: used motor oil, new oil, cooking oil. Deep oil reads dark in
+        all three.</figcaption></figure>
   </div>
+
+  <h3 id="snow">Snow: weight and ploughing</h3>
+  <p style="max-width:var(--measure)">Snow is a heightfield of bonded snow with a thin loose layer on top; the add-on
+    keeps the mass of every spot. An object in Brushes presses snow down and packs it denser, the way real snow
+    compacts, so a print keeps its walls and its floor is harder than the snow round it. Select a brush to see its
+    lines in the settings box:</p>
+  <ul style="max-width:var(--measure)">
+    <li><b>Weight</b> (kg, on the brush's top parent, so two boots on one rig share it): 0 means the object goes only
+      where you animate it. Above 0 it sinks into the snow, or rides on it, by its weight, on top of your animation.
+      Your keys stay; the add-on adds a <b>VF Sink</b> constraint to the body, which Clear Bake removes. Live shows how
+      deep each body sits. A passive or animated rigid body's mass becomes its Weight when you add it; an active rigid
+      body is not supported (bake it to keyframes first).</li>
+    <li><b>Sink Target</b>: the object the sink moves, when it is not the top parent.</li>
+    <li><b>Plough</b>: 0 = it presses its print and keeps the snow under it (boots, balls, a free wheel). 1 = it
+      bulldozes snow aside into berms (a driven tyre, a dragged object).</li>
+  </ul>
+  <p style="max-width:var(--measure)">The panel shows the cell size: boot tread needs cells of 4 mm or less (a 2 m
+    Size at 512, or 4 m at 1024). An object that packs snow past what its weight could is named with a warning: give it
+    a Weight. <a href="#real-coat">Real Coat</a> on a Snow brush cakes snow on it, thicker near 0 &deg;C, and sheds lumps
+    that fly and land.</p>
+
+  <h3 id="snow-texture">Snow Texture</h3>
+  <p style="max-width:var(--measure)">Snow's <b>Texture</b> sets its fine surface relief. <b>Built-in</b> uses two
+    scanned snow surfaces (the default, as before). <b>Custom</b> uses your own <b>Height Map</b> (needed: a tiling
+    height or displacement map of a snow surface; its relief is scaled to the built-in scans' strength) and an optional
+    <b>Colour Map</b> of the same surface, for dirty or slushy snow. The Colour Map tints the snow and adds its dirt;
+    its brightness is kept a snow's, so a dark photo does not turn the snow grey. Without a Colour Map the snow keeps
+    its own colour. How the snow packs, sinks and heaps stays the same, so you can change the texture after a bake.
+    Both maps show in Live and F12 and are packed into the .blend when you save. If the Height Map is missing or cannot
+    be read, the panel says so and Built-in is shown.</p>
 
   <h3 id="mud-texture">Mud Texture</h3>
   <p style="max-width:var(--measure)">Deep Mud's <b>Texture</b> sets what the mud is made of: its colour and its fine
@@ -326,9 +420,10 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <div class="table-wrap"><table>
     <thead><tr><th>Item</th><th>What it does</th></tr></thead>
     <tbody>
-      <tr><td>Preset</td><td>Fresh Blood, Old Blood, Mud, Deep Mud, Water, Paint or Ink. Click the thumbnail to choose.</td></tr>
+      <tr><td>Preset</td><td>Fresh Blood, Old Blood, Mud, Deep Mud, Water, Paint, Ink, Oil or Snow. Click the thumbnail to choose.</td></tr>
       <tr><td>Surface</td><td>Where the fluid lies. Pick your floor or ground and a fluid surface is fitted on top of it,
-        as wide as its shorter side and turned with it. Your object is not changed.</td></tr>
+        as wide as its shorter side and turned with it. Your object is not changed. Pick a wall, stairs or any other
+        object and the fluid runs over the object itself (see <a href="#mesh">Walls, stairs and objects</a>).</td></tr>
       <tr><td>Size</td><td>Width of the fluid area, applied by Create / Rebuild Surface. 6 m by default.</td></tr>
       <tr><td>Resolution</td><td>512, 1024 or 2048 cells across. 1024 is the everyday choice; 2048 for close-ups,
         four times slower.</td></tr>
@@ -338,10 +433,14 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
       <tr><td>Create / Rebuild Surface</td><td>Makes the fluid plane and its material for the current preset.</td></tr>
       <tr><td>Brushes</td><td>Collection of objects that push the fluid around.</td></tr>
       <tr><td>Sources</td><td>Collection of objects whose footprint starts as a pool (or puddle) and can keep pouring.</td></tr>
+      <tr><td>Source Group</td><td>A vertex group you paint on the Surface (on a floor: on your floor object): fluid
+        starts there (<b>Start Depth</b>) and keeps pouring (<b>Pour Rate</b>), times its weight. See
+        <a href="#painted-source">Painted source</a>.</td></tr>
       <tr><td>Live / Stop</td><td>Runs the simulation in the viewport. The frame rate is shown under it.</td></tr>
       <tr><td>Reset</td><td>Back to the start: bed, fill layer, pools at the Sources.</td></tr>
-      <tr><td>Dirty / Wet / Paint / Ink the Brushes</td><td>Adds a blood, mud, water, paint or ink layer to the brush
-        objects' materials. It shows only where and when they touched the fluid.</td></tr>
+      <tr><td>Dirty / Wet / Paint / Ink / Oil the Brushes</td><td>Adds a blood, mud, water, paint, ink or oil layer to the
+        brush objects' materials. It shows only where and when they touched the fluid. Oil the Brushes coats them all over
+        at once.</td></tr>
       <tr><td>Bake Folder</td><td>Where the EXR frames go. <code>//fluid_cache/</code> = next to the .blend file.</td></tr>
       <tr><td>Bake Frames</td><td>Simulates the scene's frame range and switches the material to the baked frames.</td></tr>
     </tbody>
@@ -368,36 +467,262 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     </tbody>
   </table></div>
   <p>An object can be a source and a brush at the same time, for example a leaking bag that is dragged across the floor.</p>
+  <h3 id="painted-source">Painted source</h3>
+  <p>Instead of (or as well as) Source objects, paint where fluid starts. On a floor, select your floor object (the
+    one under the fluid surface, not the surface); on a wall or any wrapped object, the object itself. Add a vertex
+    group, paint it in Weight Paint mode, and pick it as <b>Source Group</b> under Sources. Its weight (0 to 1) scales
+    two settings: <b>Start Depth</b> (filled at Reset) and <b>Pour Rate</b> (metres of thickness per second while the
+    sim runs; key it to start and stop). Where it overlaps a Source object, the larger one wins. The panel shows the
+    total pour (L/s) and the start volume (L).</p>
+  <p>The weights are read after the object's modifiers, so a Vertex Weight Proximity or Edit modifier, or Dynamic
+    Paint's weight output, animates the source, and repainting while Live runs changes the pour at once. For this the
+    add-on puts a small <i>WetSimFX Source Group</i> modifier at the end of that object's stack while a group is picked
+    (it changes no vertex and is not rendered); clearing the group removes it. The weight is smooth across each face,
+    so on a coarse mesh the painted edge is soft: when the paint is coarser than the sim's cells the panel says so,
+    subdivide the object for a sharper edge.</p>
+  <h3 id="splash">Splash</h3>
+  <p>A blood hit thrown at the Surface. Put the 3D cursor near where it should land and press <b>Add Splash</b> (under
+    Sources): an arrow appears half a metre off the Surface, aimed at it (an Empty, never rendered; move and turn it as
+    you like). With it selected the panel shows its settings: <b>Volume</b> (mL, default 10), <b>Speed</b> (6 m/s),
+    <b>Spread</b> (how far its spray reaches, 25&deg;) and <b>Frame</b>. When playback or Bake passes that frame it
+    throws the volume along the arrow. It flies with gravity (nothing is drawn in the air) and hits the Surface where
+    its path meets it, a wall or any wrapped object as well as a floor. The hit leaves one impact pattern: a thick
+    central pool with most of the volume, tapered arms in a few clumps (some bent, forked or broken into beads),
+    teardrop droplets further out with their round heads pointing away from the centre, and fine specks beyond. Faster hits and thinner
+    fluids throw more and longer fingers; a slow or thick one just leaves a pool. A glancing hit stretches it all
+    along the throw. It follows a curved surface. All of the volume lands in the sim (only what misses or runs off
+    the Surface is lost), and from there it runs like any other fluid. In Live, <b>Splash Now</b> fires the selected
+    one. Every preset but Snow; add more for more hits.</p>
+</section>
+
+<section id="real-coat">
+  <h2>Real Coat</h2>
+  <p>With <b>Real Coat</b> on, an object in Brushes carries a real film of the fluid on its own surface instead of the
+    coat that <b>Dirty the Brushes</b> paints on. It picks fluid up where it dips into a pool. The film runs down the way the object is turned at that moment, gathers at its lowest points and drips onto the
+    surface below, and each touch-down prints what the object still carries, less each time. The film turns with the
+    object and is drawn in the object's own material. It works for Fresh Blood, Old Blood, Water, Paint, Ink, Oil, Mud, Deep Mud and Snow (the muds and Snow on a floor), on
+    rigid objects, over a floor Surface or a <a href="#mesh">Wrap Object</a> surface (a wall, stairs).</p>
+  <div class="figs">
+    <figure><img src="img/coat_demo.jpg" alt="A plank and a ball pushed through a blood pool on concrete; the ball carries a band of blood" loading="lazy">
+      <figcaption class="caption">The Fresh Blood demo with Real Coat on: the ball rolled through the pool and carries a band of it.</figcaption></figure>
+    <figure><img src="img/coat_on.jpg" alt="Close-up of the ball: a wet band of blood with thin runs going down from it" loading="lazy">
+      <figcaption class="caption">Real Coat on, 8 s in: the band runs down and drips under the ball.</figcaption></figure>
+    <figure><img src="img/coat_off.jpg" alt="The same ball with the painted-on coat: a dull red stain" loading="lazy">
+      <figcaption class="caption">The same frame with Real Coat off: the painted-on coat.</figcaption></figure>
+  </div>
+  <p>Each fluid keeps its own character on the object:</p>
+  <ul>
+    <li><b>Paint</b> holds. On an upright face a coat up to about 0.24 mm thick stays where it is; a thicker one sags
+      until it is about that thin, then stops. A plate dipped and held up still carries about 0.24 mm after a minute,
+      and nothing on it moves. The coat is opaque right to its edge, and the edge is clean and smooth.</li>
+    <li><b>Ink</b> does not hold: it runs down every steep face. Where it is thick it is dark and glossy, at its thin
+      edge it only tints the object, and where it has been it leaves its stain (<b>Absorbency</b>). A plate dipped and
+      held up keeps about an eighth of its ink after 20 seconds and none after a minute; the stain stays.</li>
+    <li><b>Oil</b> runs down like Ink but slowly (it is thick) and never dries. Where it is thick it is near-black and
+      glossy, at its thin edge it shows its <b>Color</b>, and where it has been it leaves its stain.</li>
+    <li><b>Fresh Blood, Old Blood and Water</b> run and drip as before. A Water coat dries over the preset's
+      <b>Drying Time</b>.</li>
+  </ul>
+  <p>Over a Wrap Object surface the coat works as over a floor. The object picks fluid up where it dips into a layer
+    on the surface. Where it presses or wipes against the surface, the object and the surface share the film between
+    them: a wet object prints a track on a clean wall, a clean one comes away wet. Its drops fall straight down and land
+    on the surface below; a drop with no surface below it is gone.</p>
+  <div class="figs">
+    <figure><img src="img/coat_paint.jpg" alt="A ball rolled through red paint, carrying an opaque band of paint with a clean edge" loading="lazy">
+      <figcaption class="caption">Paint with Real Coat on: rolled through the pool, the ball carries an opaque coat
+        with a clean, smooth edge and prints it on the floor where it stops.</figcaption></figure>
+    <figure><img src="img/coat_ink.jpg" alt="A ball rolled through blue ink: deep glossy ink where the film is thick, a lighter tint at its edge" loading="lazy">
+      <figcaption class="caption">Ink with Real Coat on: deep and glossy where the film is thick, a lighter tint at its
+        thin edge.</figcaption></figure>
+    <figure><img src="img/coat_wall.jpg" alt="A block wiped through a smear of blood on a wall and turned round, blood on its face" loading="lazy">
+      <figcaption class="caption">Real Coat over a Wrap Object surface: a block wiped through a smear of blood on the
+        wall, held just off it, then turned round: its face carries the blood it took.</figcaption></figure>
+  </div>
+  <h3>Switching it on</h3>
+  <ol class="steps">
+    <li>Pick Fresh Blood, Old Blood, Water, Paint, Ink, Oil, Mud, Deep Mud or Snow and put the object in the <b>Brushes</b> collection. The
+      <b>Surface</b> can be a floor or a Wrap Object.</li>
+    <li>Open the <b>Real Coat</b> box in the panel and tick the object's name. A greyed name says why it cannot have a
+      coat, for example "It deforms: only rigid objects get a coat" or "Apply its modifiers first".</li>
+    <li>Press <b>Reset</b> or <b>Live</b>. The coat starts dry.</li>
+  </ol>
+  <ul>
+    <li>The film is drawn into the object's material through its Principled BSDF; a material without one is left as it
+      is. A material that other objects use too gets a copy for this object, named
+      <code>&lt;material&gt;.coat.&lt;object&gt;</code>. Untick the box and press Reset: the original comes back and the
+      copy goes.</li>
+    <li>The coat adds its own UV map (<code>VF_SimUV</code>) to the object; your UV maps are not changed.</li>
+    <li>A Paint, Ink or Oil coat takes the panel's <b>Color</b> and follows it when you change it. Ink's and Oil's stain follows
+      <b>Absorbency</b>; a Paint coat dries from wet gloss to a satin skin over <b>Drying Time</b>, as Paint on the
+      floor does.</li>
+    <li>Detail follows the object's size: about 6 mm in Live and 3 mm in a bake. A large object (from roughly 1.5 m² of
+      surface) bakes at Live's detail, and a very large one gets coarser detail in both, so that one coat stays near
+      0.4 GB of video memory. The panel then shows "Coarser to fit video memory" with the two sizes.</li>
+    <li><b>Bake Frames</b> writes one more EXR sequence per coated object (<code>&lt;object&gt;_coat_0001.exr</code>)
+      beside the floor's. Renders read it like the floor's frames and need no add-on. Characters a file name cannot
+      hold are replaced in it.</li>
+    <li>Each duplicate of a coated object (Shift-D or Alt-D) gets its own coat. Linked duplicates at different sizes
+      cannot both have one: the second one's name is greyed with "Shares its mesh with ... at another size".</li>
+  </ul>
+  <h3>What it costs</h3>
+  <p>Measured in Live with Rendered view on the Vulkan backend: the add-on's floor demo at Resolution 1024 with its
+    ball coated, a 1574 × 888 viewport, an RTX 4060 Laptop GPU. Each number is the median over 60 Live ticks (91 while
+    the ball rolls), simulation plus drawing, for one coated object against the same scene with Real Coat off. A minus
+    means faster than with Real Coat off.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Live, each frame</th><th>Paint</th><th>Ink</th><th>Fresh Blood</th><th>Old Blood</th><th>Water</th></tr></thead>
+    <tbody>
+      <tr><td>The ball held 0.5 m above the floor</td><td>+2.1 ms</td><td>+0.3 ms</td><td>+2.0 ms</td><td>−2.1 ms</td><td>+0.3 ms</td></tr>
+      <tr><td>The ball on dry floor, its coat dry</td><td>+1.9 ms</td><td>−0.1 ms</td><td>+2.3 ms</td><td>−0.9 ms</td><td>+0.8 ms</td></tr>
+      <tr><td>The ball rolling through the pool</td><td>+10.1 ms</td><td>+6.4 ms</td><td>+9.4 ms</td><td>+9.8 ms</td><td>+8.7 ms</td></tr>
+      <tr><td>The ball at rest in the pool</td><td>+7.1 ms</td><td>+6.9 ms</td><td>+10.8 ms</td><td>+10.1 ms</td><td>+6.6 ms</td></tr>
+    </tbody>
+  </table></div>
+  <p class="caption">Fresh Blood in 2.15, the same four rows: +3.6, +7.9, +12.0 and +14.7 ms. Paint, Ink and Water ran
+    at <a href="#live-resolution">Live Resolution</a> Half, Fresh Blood and Old Blood at Full (each preset's
+    default). These numbers come from the cost round of 2.16's development, before its last fixes; the released 2.16.0
+    was not timed again.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Measured</th><th>Real Coat on</th></tr></thead>
+    <tbody>
+      <tr><td>Real Coat off</td><td>nothing: Live runs as in 2.15</td></tr>
+      <tr><td>Live over a Wrap Object surface (the wall demo at Resolution 512: a 480-vertex object wiped over the
+        wall)</td><td>2.8 ms a frame faster than with Real Coat off while clear of the wall, 1.9 ms faster while it
+        wipes, 5.1 ms faster held against it: a coated object skips the per-vertex contact test that the painted-on
+        coat needs there. A 6,804-vertex object over a wall: about 42 ms a frame faster</td></tr>
+      <tr><td>The first Rendered view after Reset with a Paint coat</td><td>14.4 s while Blender compiles the
+        coat's material, and 1.55 GB more memory while it does (a Fresh Blood coat: 12 to 13 s and about 1.5 GB, as in
+        2.15). Measured with nothing in Blender's shader cache</td></tr>
+      <tr><td>Reset with a coat</td><td>Paint about 3 s, 4 s the first time; Ink, Fresh Blood, Old Blood and Water
+        under 2 s</td></tr>
+      <tr><td>Video memory, each coated object (a Fresh Blood ball)</td><td>about 0.05 GB for the ball in Live and 0.2 GB while it bakes; at most 0.4 GB for a large object</td></tr>
+      <tr><td>Bake, each frame (the same ball)</td><td>104 ms instead of 73 ms</td></tr>
+      <tr><td>Disk, each frame (the ball's coat)</td><td>0.005 to 0.18 MB; the floor's own frames take 2.59 MB</td></tr>
+      <tr><td>Disk, a 10 s shot</td><td>floor 622 MB, plus 19 to 43 MB for the ball's coat</td></tr>
+    </tbody>
+  </table></div>
+  <h3>What it does not do</h3>
+  <ul>
+    <li>Objects that deform (an armature, shape keys) and objects with modifiers that add faces (Bevel, Subdivision,
+      Array): apply the modifiers first; deforming objects keep the painted-on coat. A <b>Smooth by Angle</b> modifier
+      is fine: it moves no vertex.</li>
+    <li>Mud and Deep Mud: their objects keep the painted-on coat.</li>
+    <li>No fluid passes between two objects that touch.</li>
+    <li>No film is flung off by a fast spin or shaken loose by a sudden stop: the film feels gravity only.</li>
+    <li>No drops falling through the air: a drop grows at a low point, lets go, and its spot appears on the surface
+      below.</li>
+    <li>A coat does not run off an open edge of the object (the rim of a sheet or a plate), as Paint, Ink and Oil on a Wrap
+      Object surface do: its film leaves only as drops, so a thin open object can hold a bead along its free edge.</li>
+    <li>Unticking Real Coat, deleting the coated object or switching to a preset without coats takes the film it
+      carried out of the scene: the pool is not refilled.</li>
+  </ul>
+  <h3>Known limits</h3>
+  <ul>
+    <li>A drop hanging under an object is drawn on the object's surface: a camera level with the object does not see it.
+      The spot it leaves on the floor shows.</li>
+    <li>The coat's top edge, where the object went into the pool, shows small steps (one coat texel, about 6 mm in Live).
+      In a close-up the edge of a blood band looks ragged, like a cut-out, and can carry a thin bright-red line.</li>
+    <li><b>Water looks drier than with Real Coat off.</b> A Water coat dries over <b>Drying Time</b> (60 s by
+      default): the film a dip at hand speed leaves, about 0.05 mm, is gone after about a minute, thinner parts sooner.
+      A ball that rolled through a puddle then shows a dark damp band with little shine, where the painted-on coat
+      keeps a glossy band. Before 2.16 a Water coat dried about three times faster. For Water, compare both before you
+      bake.</li>
+    <li>A Fresh Blood band reads satin and even rather than wet, and its run-off leaves a flat pale stain.</li>
+    <li>A heavily coated object drips Fresh Blood as a stream, one drop of 1.2 to 1.8 mL every frame; drops come at most
+      once a frame, so the drip rate follows the frame rate.</li>
+    <li>Changes to the material's Base Color show only after the coat is off. A shared material's copy loses changes made
+      to it when it goes.</li>
+    <li>A saved file shows no film until Reset or Live. Undo, or switching to a preset without coats, also restarts the
+      coat dry.</li>
+    <li>An object dragged out of a shallow pool along the floor, like the demo's plank, takes only a thin film low on
+      its sides (about 0.2 mm, under 1 cm above the floor): it is hard to see.</li>
+    <li>Fresh Blood can show a soft milky sheen where the film mirrors a large light.</li>
+    <li>The film an object takes follows its speed up to 3 m/s, and is at most half the depth of the pool it leaves.
+      A faster pull, a jump between frames or an object moved while Live is stopped takes the film of a 3 m/s
+      pull.</li>
+    <li>The first time a large underside gets wet all at once, one Live frame can stall (about 0.4 s for a 2 m
+      plate).</li>
+    <li>The Paint preset flows 12 to 25 times more easily than paint from a can (a look choice the floor shares), so a
+      dipped object carries less: about 2.5 mm pulled out at 0.2 m/s, where can paint would carry 3 to 4 mm at half
+      that speed.</li>
+    <li>Ink on a smooth object runs as a film down to its thinnest; real ink on a smooth face pulls into tiny beads
+      (under 0.3 mm) that stay put.</li>
+    <li>On a Wrap Object surface an object without a coat that stands in a layer (a plate in a trough) pushes an empty
+      ring round itself; a coated object sits in the fluid. The two push the layer differently.</li>
+    <li>An object pressed into a Wrap Object surface takes little or nothing from a thin film on it: the wall demo's
+      cloth, pressed 1.5 mm into the wall and wiped through the blood, came away clean. A coat picks up what stays
+      between the object and the surface, so wipe with the object just off the surface (a fraction of a millimetre),
+      over a film thicker than that gap.</li>
+    <li>On a curved object (a ball) the coat's texels come out up to about 1 % larger or smaller each time Blender
+      starts (5.47 to 5.52 mm on the test ball), so what the coat picks up and prints differs a little between two runs
+      of the same scene: the test ball rolled through a Fresh Blood pool printed 1.69 mL behind it in one run and
+      1.73 mL in another. A frame that a render farm simulates again may not match yours exactly.</li>
+  </ul>
 </section>
 
 <section id="mesh">
   <h2>Walls, stairs and objects</h2>
   <p>Pick a wall, a staircase or any other mesh as the <b>Surface</b> and the fluid runs over the object itself: blood
     splashed high on a wall runs down it in drips that stop where they run thin, water spilled on a landing sheets down
-    the risers and pools on every tread. The panel then says <b>Wrapped on mesh</b>; flat or gently uneven ground still
-    gets the classic fitted surface (<b>Floor</b>). Advanced › Surface Mode lets you choose by hand.</p>
+    the risers and pools on every tread, paint tipped over on a step heaps up and creeps over the edges, ink runs down
+    riser after riser. This works for Fresh Blood, Old Blood, Water, Paint, Ink and Oil. The panel then says <b>Wrapped on
+    mesh</b>; flat or gently uneven ground still gets the classic fitted surface (<b>Floor</b>). Advanced › Surface Mode
+    lets you choose by hand.</p>
   <figure><img src="img/wall.jpg" alt="Fresh blood running down a plaster wall in drips with beads at their tips" loading="lazy">
     <figcaption class="caption">Fresh Blood on a wall: runs that swell into a bead, stall and move on.</figcaption></figure>
   <figure><img src="img/stairs.jpg" alt="Water running down worn outdoor concrete steps" loading="lazy">
     <figcaption class="caption">Water on stairs: the spill creeps across each tread, then drops down the riser.</figcaption></figure>
+  <figure><img src="img/paint_stairs.jpg" alt="Yellow house paint heaped on two concrete steps and spilling over their edges" loading="lazy">
+    <figcaption class="caption">Paint on stairs: a tipped tin heaps on the tread and creeps over the edges, two steps
+      down and slowing.</figcaption></figure>
+  <figure><img src="img/ink_stairs.jpg" alt="Blue ink running down concrete steps, glossy on the treads and streaked on the risers" loading="lazy">
+    <figcaption class="caption">Ink on stairs: a knocked-over bottle runs down riser after riser and soaks into the
+      concrete.</figcaption></figure>
+  <figure><img src="img/oil_stairs.jpg" alt="Black motor oil run down concrete steps, glossy on every tread" loading="lazy">
+    <figcaption class="caption">Oil on stairs: a large spill (11.7 L) runs down the flight as a dark sheet and stays
+      wet.</figcaption></figure>
   <ul>
     <li>Brushes push and smear the fluid on any side of the object; Sources fill and pour where they touch it
       (<code>vf_depth</code>, <code>vf_rate</code> as on the floor).</li>
-    <li>Objects that touch the fluid get bloody or wet where they touched, as on the floor.</li>
+    <li>Objects that touch the fluid get bloody, wet, painted, inked or oily where they touched, as on the floor. With
+      <a href="#real-coat">Real Coat</a> on they carry a real film instead.</li>
     <li>Live, Reset and Bake work the same; Bake renders need no add-on. Your own UV maps are never changed (the add-on
       adds its own UV map, <code>VF_SimUV</code>).</li>
-    <li>Blood is drawn as a thin film just over the surface (an object named <code>&lt;surface&gt;_VF_Shell</code>);
-      water as a wet layer in the surface's own material (no extra geometry).</li>
+    <li>Blood, water, paint, ink and oil are drawn as a layer in the surface's own material (no extra geometry; blood since
+      2.15). The layer needs a material that ends in a Principled BSDF. Without one, Reset shows a warning and Paint
+      and Ink are not drawn; blood is then drawn as a thin film object just over the surface
+      (<code>&lt;surface&gt;_VF_Shell</code>), as all blood on a wrapped object was before 2.15.</li>
+    <li><b>A shared material gets the layer everywhere it is used.</b> The layer goes into the Surface's material itself,
+      so other objects with the same material get it too. Give the Surface its own copy of the material first (click
+      the number next to the material's name).</li>
+    <li><b>Older scenes:</b> a scene saved with Paint or Ink on a steep object (a wall, stairs) and Surface Mode Auto
+      now wraps the object, where it used to get a fitted floor. Set Surface Mode to Floor to keep the floor.
+      A scene saved before 2.15 with blood on a wrapped object keeps its film object, and its look, until the next
+      Reset.</li>
+    <li><b>Doubled vertices are joined for the fluid.</b> Where the faces of a mesh do not share their vertices (an
+      import, Split Edges), vertices that sit on each other count as one, so the fluid crosses those edges. Up to
+      2.12 it stopped there.</li>
     <li><b>Wrap only where the fluid goes.</b> The Resolution is shared by the whole surface: a 1.3 × 1.5 m patch of wall
-      at 2048 gets sub-millimetre detail (drips with beads), a whole room gets centimetres. Cut the part the blood or
-      water will reach into its own object and pick that as the Surface.</li>
+      at 2048 gets sub-millimetre detail (drips with beads), a whole room gets centimetres. Cut the part the fluid will
+      reach into its own object and pick that as the Surface.</li>
   </ul>
   <h3>Limits in this version</h3>
   <ul>
-    <li>One object as the surface (join walls and floor into one mesh). The surface stays still during the sim.</li>
-    <li>No splash and no falling drops on a mesh: fluid on an underside spreads along it instead of dripping off.</li>
-    <li>Mud, Deep Mud, Paint and Ink work on floors only. Since 2.10 a floor follows your ground's real height
-      (hills, a bowl, steps seen from above), so the fluid runs downhill and pools in the dips.</li>
+    <li>One object as the surface (join walls and floor into one mesh). The surface stays still during the sim: static
+      meshes only.</li>
+    <li>No splash and no falling drops on a mesh: fluid on an underside spreads along it instead of dripping off. Brush
+      splash, thrown droplets and stomp splash are off on a wrapped surface, so the Splash slider is greyed out there
+      (a <a href="#splash">Splash</a> emitter does throw drops at it).</li>
+    <li>Mud and Deep Mud work on floors only. Since 2.10 a floor follows your ground's real height (hills, a bowl, steps
+      seen from above), so the fluid runs downhill and pools in the dips. On a sloped floor a running film comes out
+      about 17 % thinner than in theory. Since 2.16.1 the fluid covers the whole floor, also a long one: its grid is as
+      wide as the floor's longer side, cut to the floor's outline. The sim stays square, so on a long floor each cell is
+      wider (an 8 x 2 m floor at 1024: 7.8 mm, not 2 mm); raise Resolution for more detail.</li>
+    <li><b>Paint, Ink and Oil on a wrapped object:</b> a film is resolved down to one cell of the wrap (2.5 mm on the 3 m
+      demo stairs at 1024): nothing under about 2 mm shows, such as Ink's feathered edge or a thin paint rim. A film does
+      not thin as it runs over a convex edge (a step's nosing keeps the full film). On an underside it keeps its film
+      instead of dripping. At an open edge of the mesh (a step's open side, the border of a sheet) Paint, Ink and Oil leave
+      the surface without falling drops; Water and blood stop at the edge.</li>
     <li>Detail depends on Resolution and on the size of the object: a big wall at 1024 is coarser than a small one.
       Runs come out a little shorter and finer at 2048 than at 1024.</li>
     <li>Drips with beads form from splashes, smears and stalled runs; a big continuous pour still comes down as a sheet.</li>
@@ -428,16 +753,18 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <h3 id="live-resolution">Live Resolution</h3>
   <p>While Live runs, the sim can run at <b>Half</b> the Resolution (a 1024 surface runs Live at 512): about four times
     less work, so Live keeps up with real time. <b>Bake Frames</b> always simulates at the full Resolution, and so does
-    <b>Reset</b> outside Live. Picking a preset sets Live Resolution: <b>Half</b> for Deep Mud, Mud, Water, Paint and Ink,
+    <b>Reset</b> outside Live. Picking a preset sets Live Resolution: <b>Half</b> for Deep Mud, Mud, Water, Paint, Ink, Oil and Snow,
     <b>Full</b> for Fresh Blood and Old Blood (their look is the outline, which Half makes coarser). Choose
-    <b>Full</b> when Live should show exactly what Bake makes. A Wrap Object surface (walls, stairs) always runs Live at
-    Full.</p>
+    <b>Full</b> when Live should show exactly what Bake makes.</p>
+  <p>On a Wrap Object surface (walls, stairs) the sim always runs at the full Resolution. Half there means that Live
+    shows the sim at half size, which the viewport draws faster (new in 2.14.2). Stop puts the full-size picture
+    back, so nothing is lost.</p>
   <p>On a floor, changing Live Resolution while Live runs resets the sim to its start state (what you moved around is gone). Picking
     a preset during Live does the same when the preset changes Live Resolution, for example Water (Half) to Fresh Blood
     (Full).</p>
   <p><kbd>F12</kbd> runs no simulation: it renders what the surface holds. After a Bake that is the baked frame, at full
-    resolution. After you stop a Half Live without a Reset or a Bake, it is the half-resolution state, so press Reset or
-    Bake before a final render.</p>
+    resolution. After you stop a Half Live on a floor without a Reset or a Bake, it is the half-resolution state, so press Reset or
+    Bake before a final render. On a Wrap Object surface, Stop already brings back the full resolution.</p>
   <div class="table-wrap"><table>
     <thead><tr><th>Demo scene</th><th>Live Resolution</th><th>Viewport while Live runs</th></tr></thead>
     <tbody>
@@ -477,7 +804,8 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
       <tr><td>Brush Grip</td><td>1: fluid sticks to the sliding object and half of it goes along; 0: it slides over.</td></tr>
       <tr><td>Compaction</td><td>Share of what a descending object presses out that is packed dense instead of pushed aside.</td></tr>
       <tr><td>Spatter</td><td>Splash: how much a fast object flings off as droplets and short streaks (0 = none). Deep
-        Mud: how often it throws clumps; a landing object and a very fast one still throw clumps at 0.</td></tr>
+        Mud: how often it throws clumps; a landing object and a very fast one still throw clumps at 0. A Wrap Object
+        surface has no splash: the slider is greyed out there.</td></tr>
       <tr><th colspan="2">Water</th></tr>
       <tr><td>Track Film</td><td>Thickness of the film a fully wet object leaves on dry floor.</td></tr>
       <tr><td>Drying Unevenness</td><td>How unevenly the floor dries (0 = all at the same rate).</td></tr>
@@ -501,6 +829,22 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <li>The fluid stays on the surface. A bucket being poured, a jet or a deep tank needs a 3D fluid sim; WetSimFX
       handles the puddle, the smear and the tracks they leave.</li>
   </ul>
+  <h3 id="mesh-density">How dense does a mesh need to be?</h3>
+  <p>Not dense. The fluid runs on its own grid of cells, not on the mesh's vertices.</p>
+  <ul>
+    <li><b>A Surface</b> (a wall, stairs, a ground) only has to describe the shape. A wall corner made of 2 quads runs
+      the same fluid as one cut into 10,108 faces: the difference is no bigger than moving the wall by a thousandth of
+      a millimetre. The fluid follows the faces as modelled: a curve built from 4 flat segments runs as 4 flat
+      segments, so model curves as smooth as they should look.</li>
+    <li><b>An object with Real Coat</b> carries the same film with few faces or many: a box with 6 faces picked up
+      exactly what one with 102 faces did. The coat's detail is its own texel (about 6 mm in Live), not the mesh.</li>
+    <li><b>The painted-on coat</b> (Real Coat off) is stored per vertex and blended across each face, so it needs
+      vertices where the band should be. On a sphere of 8 × 4 segments it covered 67 % of the part that was dipped, at
+      128 × 64 segments 92 %; a box with 8 vertices wiped along a wet wall showed no paint at all. Over a Wrap Object
+      surface it also costs Live time per vertex: a 6,804-vertex object took 55 to 68 ms a frame. Turn on Real Coat,
+      or add cuts where the band should be (apply the modifier: a modifier that adds vertices gives no painted-on
+      coat).</li>
+  </ul>
   <h3>Tips</h3>
   <ul>
     <li><b>Scale matters.</b> The fluid uses real units: a 6 m surface at 1024 has 6 mm cells. Keep objects at real size.</li>
@@ -512,8 +856,62 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
     <li><b>Live frame rate</b> drops with fast objects and 2048. Keep Live Resolution at Half and use 512 or 1024 while
       animating; bake at the final setting.</li>
   </ul>
-  <h3 id="known-issues">Limits and known issues in 2.12</h3>
+  <h3 id="known-issues">Limits and known issues</h3>
   <ul>
+    <li><b>Splash is new in 2.22.</b> Its limits:
+      <ul>
+        <li>A fresh splash on a wall has a satin sheen, not yet a wet glossy film; only its edge catches small glints.</li>
+        <li>Specks smaller than one sim cell are not drawn: on a 4 m wall at Resolution 1024 (4 mm cells) about 1 mL of a
+          10 mL splash. Their volume stays in the sim. A higher Resolution or a smaller Surface shows them.</li>
+        <li>A film running down a wall can show thin vertical streaks one cell wide.</li>
+        <li>Not on Snow.</li>
+      </ul></li>
+    <li><b>Painted source and Snow Texture are new in 2.20.</b> Their limits:
+      <ul>
+        <li>The weight scales the poured volume exactly. On a floor a pool runs out to its liquid's own puddle depth
+          (blood about 2.5 mm, ink 1.5 mm, water 1 mm) within a few seconds, so a heavier painted spot covers more floor;
+          a spot that has poured less than that depth stays inside its painted outline, as thin as it was poured. Oil, far
+          more viscous, spreads over minutes. On a wall the extra shows as more run-off below.</li>
+        <li>Painting a Source Group while Live runs costs time on each stroke: about 8 ms a Live tick on a 66k-vertex floor and
+          about 15 ms on a 16k-vertex wrapped object (Resolution 1024). With the paint unchanged it costs nothing.</li>
+        <li>A Custom Colour Map tints the snow surface only; kicked lumps and a snow coat keep the snow's own colour.</li>
+      </ul></li>
+    <li><b>Snow is new in 2.19.</b> Its limits:
+      <ul>
+        <li>Floors only, and Depth up to 30 cm: the snow is a column under each spot with no sideways spread of
+          load, so in deeper snow things sink too far.</li>
+        <li>A light, fast impact (a dropped can) dents settled snow less than real snow does.</li>
+        <li>No melting, slush or water: Temperature runs from -30 to 0 &deg;C.</li>
+        <li>Tread shows only with cells of 4 mm or less; Live Half shows a print's outline. The full relief, sparkle and
+          clods show in F12 and Bake (Cycles is the reference; Live's EEVEE look is lighter).</li>
+        <li>A driven tyre makes berms only with Plough 1 on it. An active rigid body cannot have a Weight.</li>
+        <li>A snow coat lies on the object's vertices: a coarse mesh carries a coarse coat.</li>
+        <li>Single snow crystals are not drawn: a close-up a few centimetres across looks smooth.</li>
+      </ul></li>
+    <li><b>Oil is new in 2.18.</b> Its limits:
+      <ul>
+        <li>Deep oil looks near-black in any Color. The Color shows only where the oil is thin.</li>
+        <li>The amber margin ahead of a pool is drawn at the sim's cell size. On a big floor in Live (Live Half on
+          6 m: 1.2 cm cells) it shows as a soft dark edge; bake, or use a smaller Size, to see the ground's grain in it.
+          It grows to about 4 cm and stops there.</li>
+        <li>The margin's grain, the stain's mottle and the rainbow film's bands follow the ground's relief: the Height
+          of the Bump in your floor's material. A floor without a Bump gets a fine noise instead.</li>
+        <li>Wet Ground's rainbow film is drawn on floors only, not on a wrapped object.</li>
+        <li>A rolling object adds a little oil as it prints its track.</li>
+      </ul></li>
+    <li><b>Real Coat is off by default.</b> New in 2.16: Paint and Ink coats, and coats over a Wrap Object surface.
+      Water with Real Coat on looks drier than with it off, a blood band's edge looks ragged in close-ups, a coated
+      object costs up to about 11 ms a Live frame while it rolls or rests in the pool, and the first Rendered view of
+      a Paint coat takes about 14 s to compile. The full list is under <a href="#real-coat">Real Coat</a>, Known
+      limits.</li>
+    <li><b>Water on a wrapped object needs memory while its material builds on Vulkan.</b> With Blender on the
+      Vulkan graphics backend, the first switch to Rendered view takes about 3 GB of extra memory for a few
+      seconds. Before 2.14.2 it took over 8 GB and could crash Blender.</li>
+    <li><b>Paint and Ink on an object are plainer than on a floor.</b> New in 2.13. A run down a wall is an even
+      ribbon with no head and no bead at its end, Ink on a wall spreads as a fan, and dried Ink on an object is
+      cloudier than on a floor. Nothing smaller than about 2 mm is resolved.</li>
+    <li><b>Thin light lines on curved objects.</b> Ink over a curved object (a sphere) can show thin light slivers
+      where the add-on's own UV islands meet.</li>
     <li><b>Deep Mud looks different from 2.11.</b> Its default look changed in 2.12 (see <a href="#changes">Version
       history</a>). Scenes and bakes from 2.11 open and render with the new look; no re-bake is needed.</li>
     <li><b>Churned Deep Mud loses its texture's grain.</b> Where objects churn the mud, the texture's stones, grit and
@@ -523,12 +921,13 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
       about 8 cm, can show mud filled in under the hovering part (display only; the sim is right).</li>
     <li><b>Ink reflects what is above it.</b> A pool seen from straight above mirrors the ceiling or sky; in a dim scene it
       looks matte, as real ink does. Ink's feathered edge and its finest droplets are millimetres across: they show where
-      the sim's cells are that fine (Bake on a floor of a metre or two), not at Live Half on a big floor.</li>
-    <li><b>Light inks show the floor.</b> A transparent ink colour lets tiles and grout show through a pool, as real dye
+      the sim's cells are that fine (Bake on a surface of a metre or two), not at Live Half on a big floor.</li>
+    <li><b>Light inks show the surface.</b> A transparent ink colour lets tiles and grout show through a pool, as real dye
       does; pick a darker colour to hide them.</li>
     <li><b>Soft Deep Mud in Live.</b> With a low Stiffness, troughs slump back a little less in Live at Half than in the
       bake. Judge soft settings from a bake, or set Live Resolution to Full.</li>
-    <li><b>F12 after a Half Live</b> without a Bake renders the half-resolution state. Press Reset or Bake first.</li>
+    <li><b>F12 after a Half Live on a floor</b> without a Bake renders the half-resolution state. Press Reset or Bake
+      first.</li>
     <li><b>Deep Mud looks lighter in Live.</b> While Live runs, the viewport draws a lighter version of the Deep Mud
       surface with a simpler relief, and the Detail slider has no effect on it: a change shows after you press Stop.
       Bake and F12 always use the full material.</li>
@@ -539,6 +938,9 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
       its material while Live runs (F12 and Bake use the full one). Your own ground with the add-on's mud layer keeps its
       full material in Live, which costs more frames per second.</li>
     <li><b>Wrap Object surfaces run Live at Full.</b> Live Resolution Half applies to floors only.</li>
+    <li><b>Deep Mud's outline is coarser while Live runs.</b> The viewport draws its grid at 256 quads a side in Live
+      (2.17): ruts and rims keep their shading, but their silhouettes are steps of about 2.3 cm on a 6 m area. Stop Live,
+      F12 or Bake for the full grid.</li>
     <li><b>Saved files and folder names.</b> The add-on stores its scan under a bare file name and the baked frames
       under the Bake Folder as you set it (relative by default, when the .blend was saved before the Bake), but Blender
       itself records save paths in every .blend file (the file's own folder and the last Save As folder). Keep that in mind
@@ -570,7 +972,7 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <details><summary>A very fast object leaves a tall wall of fluid.</summary>
     <p>Raise Spatter so the pile breaks into splash, or raise Max Substeps in Advanced.</p></details>
   <details><summary>Live is slow.</summary>
-    <p>Set Live Resolution to Half (the default for Deep Mud, Mud, Water, Paint and Ink), lower Resolution to 512 while animating,
+    <p>Set Live Resolution to Half (the default for Deep Mud, Mud, Water, Paint, Ink, Oil and Snow), lower Resolution to 512 while animating,
       or reduce Size. The first start can take a few seconds while Blender compiles the GPU shaders.</p></details>
 </section>
 
@@ -579,6 +981,119 @@ footer { color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--li
   <div class="table-wrap"><table>
     <thead><tr><th>Version</th><th>Changes</th></tr></thead>
     <tbody>
+      <tr><td>2.25.0</td><td>Blood sets in the sim, on the same clock as its dried look (<b>Stain Age</b> plus how thick it
+        is: thin films and edges first). Fresh, it flows as before. Tacky, it no longer flows; an object pushed through it
+        smears it, a sole or ball that steps in it prints further, and a Real Coat object picks up more of it. Set, it
+        stays where it is: objects pass over it and pick none of it up. A Real Coat film on an object sets the
+        same way and stops dripping. Water, Mud, Deep Mud, Paint, Ink, Oil and Snow are unchanged.</td></tr>
+      <tr><td>2.24.0</td><td>Paint look: no grid of blister dots; it dries less glossy; a thin coat levels over the surface's
+        texture instead of copying it.</td></tr>
+      <tr><td>2.23.0</td><td>Dried blood per surface: Fresh and Old Blood get <b>Surface</b>, <b>Wettability</b> and
+        <b>Stain Age</b>. A set stain is a muted red-brown; a pinned stain dries to a darker rim; thicker crust is darker
+        and glossier; it cracks and flakes on glass and glaze, beads on plastic, soaks into wood and fabric. A pool that is
+        poured into or spreads on a floor stays smooth and glossy (no cell-sized ripple).</td></tr>
+      <tr><td>2.22.2</td><td>Blood on a floor thins as it flows, as real blood does (its <b>Viscosity</b> is now its value at
+        rest): a pool runs out to its own depth, about 2.5 mm, in a couple of seconds instead of standing as a mound, so a
+        heavier weight-painted source covers more floor. A painted source on a floor also runs as deep as it pours, whatever
+        <b>Pool Depth</b> says. Walls, wrapped objects, Mud, Deep Mud, Paint and Snow are unchanged.</td></tr>
+      <tr><td>2.22.1</td><td>Blood on walls and objects: a splash's edge is crisp and smooth (no speckled fringe, no grey
+        smudges round lone specks), its colour stays full to the edge, and a thick film hides the surface's grain under
+        it. Applies to every wrapped blood film, not only Splash. Specks smaller than one sim cell are no longer drawn
+        (see <a href="#known-issues">Limits and known issues</a>). The sim is unchanged.</td></tr>
+      <tr><td>2.22.0</td><td>New <b>Splash</b>: <b>Add Splash</b> puts an emitter (an arrow, not rendered) in front of the
+        Surface; at its <b>Frame</b> it throws its <b>Volume</b>, which flies with gravity and leaves an impact pattern
+        where it hits the wall or floor: a thick pool, fingers ending in beads, teardrop droplets and specks round it,
+        stretched by a glancing hit, following curved surfaces. All of it lands in the sim, which runs it down the wall.
+        Live: <b>Splash Now</b>. Every preset but Snow; nothing else changes.</td></tr>
+      <tr><td>2.21.0</td><td>Tidy node trees: every material and node group the add-on makes (each preset's look, Live
+        and full, the layers it adds to your floor, wall and brush materials, Real Coat, the Snow chunks, the Source
+        Group and the demo scenes) is laid out left to right in columns, its nodes no longer piled on top of each other,
+        and grouped in labelled frames (for example <i>Sim image</i>, <i>Colour</i>, <i>Relief</i>; a layer in your own
+        material is framed as <i>WetSimFX ...</i>). Your own nodes do not move. Looks, renders and speed are
+        unchanged.</td></tr>
+      <tr><td>2.20.0</td><td>New <b>Painted source</b>: paint a vertex group on the Surface (on a floor, on your floor
+        object) and pick it as <b>Source Group</b> under Sources; fluid starts there (<b>Start Depth</b>) and keeps pouring
+        (<b>Pour Rate</b>) by its weight, with or without Source objects. Weight modifiers and Dynamic Paint animate it,
+        and repainting while Live runs changes the pour at once. The panel shows the pour in L/s, the start volume, and
+        a hint when the paint is coarser than the sim. New <b>Snow Texture</b>: Built-in (as before) or Custom, your own
+        Height Map for the fine relief and an optional Colour Map for dirty or slushy snow, kept a snow's brightness,
+        packed into the .blend. See <a href="#painted-source">Painted source</a> and
+        <a href="#snow-texture">Snow Texture</a>.</td></tr>
+      <tr><td>2.19.0</td><td>New <b>Snow</b> preset: a layer of snow on the ground with real weight. Objects press
+        prints with steep walls and pack the snow under them; the mass stays. New per-object <b>Weight</b>: a body
+        sinks by what the snow can hold (80 kg on two boots: about 2 cm in settled snow), on top of your animation.
+        <b>Plough</b> 1 makes a driven tyre bulldoze snow into broken berms. Lips crumble, loose snow slides, kicked
+        lumps fly and land whole or shatter. Density, Temperature, Depth, Detail and Debris sliders; Tracks and
+        Footprints lays old trails and a rut at Reset. <a href="#real-coat">Real Coat</a> works for Snow. New Snow demo:
+        a pair of rubber boots walks across a snowy patch after an old tyre has driven through. See
+        <a href="#snow">Snow: weight and ploughing</a> and <a href="#known-issues">Limits and known issues</a>.</td></tr>
+      <tr><td>2.18.0</td><td>New <b>Oil</b> preset: spilled motor oil in your colour. It creeps out slowly in lobes,
+        never dries and soaks into the ground: ahead of a pool a thin amber margin creeps into the ground's grain for
+        minutes, and the stain it leaves stays, mottled by the ground. Objects that touch it come out oily and print
+        dark, glossy tracks; a fast tyre throws a few large, stretched drops. New Wet Ground slider: on rain-wet ground
+        oil spreads a thin rainbow film. <a href="#real-coat">Real Coat</a> works for Oil. Oil the Brushes coats them
+        all over. On a floor or over any object. New Oil demos: a can tips over on a concrete floor and a tyre rolls
+        through the spill; and a spill down the stairs. See <a href="#known-issues">Limits and known
+        issues</a>.</td></tr>
+      <tr><td>2.17.2</td><td>A Deep Mud <a href="#real-coat">Real Coat</a> moves: fresh from the mud it is soft and
+        thin, so for about 8 s it slides down the object, its texture streaking with it, and drops clumps of 5-20 mL
+        into the mud, then sets. New Deep Mud switch Tracks and Footprints: off, Reset makes the mud without its
+        old ruts and boot prints.</td></tr>
+      <tr><td>2.17.1</td><td>Fix: a Deep Mud <a href="#real-coat">Real Coat</a> left a clean band between the coat
+        and the mud (the trough the stiff mud leaves round an object): each spot of the object now meets the mud at
+        its own place, and spots the trough uncovers take their coat. A fresh Deep Mud coat is softer: it slumps,
+        gathers low and sheds clumps for a few seconds, then sets; it comes out lumpy, thinner where the mud was
+        softer.</td></tr>
+      <tr><td>2.17.0</td><td><a href="#real-coat">Real Coat</a> for Mud and Deep Mud: an object pulled out of the mud
+        carries it on its own surface, a Deep Mud coat holds what the mud's stiffness holds and sheds clumps past that,
+        a Mud coat dries over Drying Time; both print on clean floor. Deep Mud's Live is lighter: while Live runs the
+        viewport draws its grid at 256 quads a side (F12 and Bake unchanged) and reads its image at full precision,
+        2-3 ms less a frame at Live Half and 7-8 ms at Full on the demo.</td></tr>
+      <tr><td>2.16.1</td><td>Fix: on a floor longer than it is wide the fluid covered only a square in its middle;
+        it now covers the whole floor, and Deep Mud's starting field follows the floor's outline.</td></tr>
+      <tr><td>2.16.0</td><td><a href="#real-coat">Real Coat</a> for Paint and Ink: a Paint coat holds on the object
+        and stays opaque to its edge; an Ink coat runs down, tints the object at its thin edge and leaves its stain.
+        Real Coat now works over a Wrap Object surface (walls, stairs): the object picks fluid up there, prints on it
+        and drips onto it. What a coat picks up now leaves the pool, so a puddle gets smaller under a dipped object.
+        Objects with a Smooth by Angle modifier can have a coat. Changed for Fresh Blood, Old Blood and Water coats:
+        an object lifted out of a pool takes at most half of the pool's depth, so blood lifted out of a 4 mm pool
+        faster than about 1 m/s comes out thinner than in 2.15; a Water coat dries over Drying Time, about three times
+        slower than in 2.15. Coats cost less in Live: a Fresh Blood ball at rest in the pool costs about 11 ms a frame
+        instead of 15. New: <a href="#mesh-density">how dense a mesh needs to be</a>. With Real Coat off, scenes look
+        and run as in 2.15.</td></tr>
+      <tr><td>2.15.0</td><td>Blood on a wrapped object (walls, stairs) is now drawn as a layer in the object's own
+        material, as Water, Paint and Ink are. No film object (<code>&lt;surface&gt;_VF_Shell</code>) is made any
+        more, unless the object's material does not end in a Principled BSDF. The look and the Live speed are the
+        same; the grain is a new draw of the same noise (a file with wrapped blood grows by about 4 MB). A shared
+        material gets the layer everywhere it is used. A scene saved with an earlier version keeps its film object
+        until the next Reset.</td></tr>
+      <tr><td>2.14.2</td><td>Fix: Water on a wrapped object could run Blender out of memory when the viewport went
+        to Rendered view with Blender on the Vulkan graphics backend. Water now reads its ripples and grain from small
+        noise images, as Paint does since 2.14.1 (a file with wrapped Water grows by about 18 MB). Faster Live on
+        wrapped objects: <a href="#live-resolution">Live Resolution</a> Half now works on walls and stairs too, and
+        Water no longer slows down while the timeline plays. On the demo wall, Paint went from 32 to 44 fps, Water
+        from 21 to 33 fps, and Water with the timeline playing from 12 to 33 fps. The look is unchanged; Water&#39;s
+        grain is a new draw of the same noise. Fix: Live at Half stopped as soon as it started in a file saved with
+        its images packed (File, External Data, Pack Resources). A file saved with an earlier version is updated when
+        it is opened.</td></tr>
+      <tr><td>2.14.1</td><td>Fix: Paint on a wrapped object crashed Blender, or froze it for a minute, when the
+        viewport went to Rendered view with Blender on the Vulkan graphics backend. Paint now reads its surface
+        texture from six small noise images that the add-on makes and packs into the file (a file with Paint grows by
+        about 18 MB). Its material builds in about 5 seconds instead of over 30, and Paint draws faster in Live. The
+        dried skin keeps its look; the pattern itself is a new draw of the same noise. A file saved with 2.14.0 is
+        updated when it is opened.</td></tr>
+      <tr><td>2.14</td><td>New <a href="#real-coat">Real Coat</a> for Fresh Blood, Old Blood and Water: tick an object in the
+        panel's Real Coat box and the fluid's film is simulated on the object itself. It picks fluid up where the object
+        dips in, runs and drips the way the object is turned, prints what it carries (less each time) and turns with the
+        object, drawn in the object's own material. Bakes write one more EXR sequence per coated object and render without
+        the add-on. Off by default: with it off, scenes look and run as in 2.13.</td></tr>
+      <tr><td>2.13</td><td>Paint and Ink on any object: pick a mesh, set Surface Mode to Wrap Object, and Paint and Ink
+        run over it as Water and Blood do, drawn in the object's own material (no extra geometry). Paint has the same
+        body as on a floor: a thin coat stays put on a wall, a thick one sags. Ink leaves its stain across the object.
+        At an open edge of a mesh Paint and Ink run off the surface instead of piling up there. If the surface's
+        material has no Principled BSDF, Reset and Live say why Paint or Ink is not drawn. New stairs demos for Paint
+        and Ink. New preset pictures for Paint, Ink and Deep Mud. Fixed: a mesh with doubled vertices stopped the
+        fluid at them; Splash showed as active on a wrapped surface, where it has no effect.</td></tr>
       <tr><td>2.12</td><td>Deep Mud: new <a href="#mud-texture">Mud Texture</a> option: five scanned muds (Brown Mud,
         Brown Mud 2, Mud with Rocks, Forest Mud, Muddy Tracks) or your own Colour Map and Height Map, packed into the
         .blend. A more realistic Deep Mud: soft satin gloss that follows the relief, less texture smearing on steep
